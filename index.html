@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Cele i marzenia</title>
+<meta name="description" content="Cele i marzenia jako ściana wspinaczkowa. Dane zostają na telefonie.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06222e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cele">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;src:url("./fonts/inter.ttf") format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("./fonts/space-grotesk.ttf") format("truetype");font-weight:500 700;font-display:swap}
+:root{
+  color-scheme:dark;
+  --wall:#06222e; --seam:#28505f; --panel:#0d3140; --field:#164353;
+  --ink:#f1fbff; --muted:#b0cad4; --dark:#06222e;
+  --cel:#ff4f42; --codzien:#93d3e8; --marzenie:#ff9cc6;
+  --display:"Space Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+::selection{background:var(--cel);color:var(--dark)}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;caret-color:var(--cel)}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2,h3{font-family:var(--display);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+button,input,textarea{font:500 16px/1.3 Inter,system-ui,sans-serif;color:inherit;border:0;border-radius:12px;background:var(--field);min-height:44px;padding:10px 14px}
+input,textarea{width:100%;border:1px solid var(--seam)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+textarea{display:block;resize:none;field-sizing:content;min-height:52px;max-height:40dvh}
+:disabled{opacity:.5;cursor:default}
+button{cursor:pointer;font-weight:600;touch-action:manipulation;transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .15s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--codzien);outline-offset:2px}
+a{color:inherit}
+svg{display:block;flex:none}
+
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.col{width:100%;max-width:480px;margin-inline:auto;padding-inline:18px}
+#top{padding-block:14px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#top h1{font-size:24px}
+#top span{color:var(--muted);font-size:14px;white-space:nowrap}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--seam);scrollbar-color:var(--seam) transparent}
+main.up{display:flex;flex-direction:column-reverse;background:radial-gradient(circle at 16px 16px,#17414f 1.7px,transparent 2.3px) 50% 0/32px 32px}
+
+/* Ściana: kolejność w DOM od dołu (codzienne) do góry (marzenia) */
+.wall{position:relative;display:flex;flex-direction:column-reverse;flex:none;padding-block:8px 20px}
+.wall>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.zone{position:relative;padding-top:18px}
+.zone h2{font-size:15px;font-weight:600;letter-spacing:0;color:var(--muted);display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.zone h2 span{background:var(--wall);padding-right:12px}
+.zone h2::after{content:"";flex:1;height:1px;background:var(--seam)}
+.zone ul{list-style:none;display:flex;flex-direction:column-reverse}
+.grip{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:none;border-radius:20px;padding:8px 0}
+.zone li:nth-child(even) .grip{flex-direction:row-reverse;text-align:right}
+.grip div{flex:0 1 auto}
+.grip strong{display:block;font:600 18px/1.2 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.grip small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--muted)}
+.grip .soon{color:#ffb3ab}
+.codzien .grip{padding-block:6px}
+.codzien .grip strong{font-size:17px}
+.marzenie .grip strong{font-size:22px}
+.grip div{background:var(--wall);border-radius:10px;padding:3px 6px}
+.zone>p{color:var(--muted);padding:10px 0 14px;max-width:34ch;background:var(--wall)}
+.grip:hover .shape{filter:brightness(1.08)}
+.shape{transition:filter .15s}
+
+/* Pasek dolny */
+nav{border-top:1px solid var(--seam);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+nav .col{display:flex;gap:4px;padding-block:8px}
+nav button{flex:1;display:grid;justify-items:center;gap:3px;background:none;color:var(--muted);font-size:13px;padding:6px 2px}
+nav [aria-current]{color:var(--ink)}
+nav [aria-current] svg{color:var(--cel)}
+nav .add{flex:1.15;background:var(--cel);color:var(--dark);border-radius:16px}
+
+/* Pierwsze uruchomienie i instalacja */
+.first{position:relative;display:grid;gap:12px;padding-block:20px}
+.first h2{font-size:26px}
+.first p{color:var(--muted)}
+.first h2,.first p{background:var(--wall)}
+#install{position:fixed;inset:0;overflow:auto;padding-block:calc(28px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-bottom))}
+#install h1{font-size:32px;margin-block:20px 24px}
+#install ol{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+#install li{display:flex;gap:14px;align-items:center}
+#install li svg{color:var(--cel)}
+#install p{color:var(--muted);margin-block:28px 14px}
+#notice{background:#ffd9d5;color:#5c0f08;font-weight:600;font-size:15px;padding-block:10px;text-align:center}
+
+/* Zrobione i Dane */
+.page{padding-block:22px 40px;display:grid;gap:18px}
+.page h2{font-size:26px}
+.page p{color:var(--muted);max-width:44ch}
+.donelist{list-style:none;display:grid}
+.donelist li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--seam)}
+.donelist div{flex:1}
+.donelist strong{font:600 17px/1.2 var(--display)}
+.donelist small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.block{display:grid;gap:10px;padding-top:18px;border-top:1px solid var(--seam)}
+.block h3{font-size:18px}
+.block input[type=file]{font-size:15px}
+.block textarea{max-height:92px;font-size:16px}
+::file-selector-button{font:600 15px Inter,system-ui,sans-serif;color:var(--dark);background:var(--codzien);border:0;border-radius:8px;padding:6px 10px;margin-right:10px}
+
+/* Arkusz */
+dialog{width:100%;max-width:480px;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:26px 26px 0 0;background:var(--panel);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog:focus{outline:none}
+dialog::backdrop{background:#00121acc}
+dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
+@keyframes up{from{transform:translateY(40px);clip-path:inset(30% 0 0 round 26px)}}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--panel)}
+.bar button{background:var(--field);font-size:15px}
+.bar .go{background:var(--cel);color:var(--dark)}
+.bar .x{width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.body{padding:0 20px calc(28px + env(safe-area-inset-bottom));display:grid;gap:24px}
+.hero{display:flex;gap:16px;align-items:center}
+.hero h2{font-size:27px}
+.hero p{color:var(--muted);margin-top:6px}
+.sec{display:grid;gap:10px}
+.sec h3{font-size:18px}
+.sec>p,.hint{color:var(--muted);font-size:15px}
+.steps{list-style:none;display:grid}
+.steps li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--seam)}
+.steps label{flex:1;display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
+.steps input{appearance:none;flex:none;width:26px;height:26px;min-height:0;padding:0;border:2px solid var(--muted);border-radius:8px;background:none;cursor:pointer}
+.steps input:checked{border-color:var(--cel);background:var(--cel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306222e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/100%}
+.steps input:checked+span{color:var(--muted);text-decoration:line-through}
+.steps button{background:none;color:var(--muted);width:44px;padding:0;display:grid;place-items:center}
+.inline{display:flex;gap:8px}
+.inline input{flex:1}
+.sum{display:flex;align-items:center;gap:10px;font:600 20px var(--display);white-space:nowrap}
+.sum input{font:600 20px var(--display);max-width:150px;font-variant-numeric:tabular-nums}
+.track{height:12px;border-radius:6px;background:var(--field);overflow:hidden}
+.track i{display:block;height:100%;background:var(--cel);border-radius:6px;transition:width .3s cubic-bezier(.16,1,.3,1)}
+.big{width:100%;min-height:54px;font:600 18px var(--display);background:var(--cel);color:var(--dark);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;padding:10px 14px}
+.big.calm{background:var(--codzien)}
+.big.dream{background:var(--marzenie)}
+.big[aria-pressed=true]{background:var(--field);color:var(--ink)}
+.acts{display:grid;gap:10px}
+.ghost{background:none;color:var(--muted);text-decoration:underline;text-underline-offset:4px;justify-self:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{position:relative;display:grid;place-items:center;min-height:52px;border-radius:14px;background:var(--field);font-weight:600;font-size:15px;text-align:center;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.seg label:has(:checked){background:var(--c);color:var(--dark)}
+.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-size:14px;padding-inline:12px}
+.field{display:grid;gap:8px;font-weight:600}
+.err{color:#ffb3ab;font-size:15px}
+
+#toast{position:fixed;inset:auto 0 calc(92px + env(safe-area-inset-bottom));margin:auto;width:min(444px,calc(100% - 28px));padding:8px 8px 8px 16px;border:0;border-radius:16px;background:var(--ink);color:var(--dark);font-weight:600;font-size:15px}
+#toast:popover-open{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#toast button{background:#d3e6ed;color:var(--dark);font-size:15px}
+#toast span{padding-block:10px}
+/* iOS w trybie aplikacji zaniża wysokość okna o pasek stanu, 100vh ma pełny ekran */
+@media(display-mode:standalone){
+  html,body{height:100vh}
+  #app{bottom:auto;height:100vh}
+  dialog{bottom:calc(100% - 100vh);max-height:calc(100vh - 80px)}
+  #toast{bottom:calc(100% - 100vh + 92px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="install" hidden><div class="col">
+  <img src="./icons/icon.svg" width="72" height="72" alt="" style="border-radius:18px">
+  <h1>Dodaj Cele do ekranu głównego</h1>
+  <ol>
+    <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-4 4l4-4 4 4M8 9H5v12h14V9h-3"/></svg><span>W Safari stuknij „...” przy adresie, potem „Udostępnij”.</span></li>
+    <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8 12h8m-4-4v8"/></svg><span>Stuknij „Pokaż więcej” i wybierz „Do ekranu głównego”.</span></li>
+    <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg><span>Zostaw włączone „Otwórz jako aplikację www” i stuknij „Dodaj”.</span></li>
+  </ol>
+  <p>Aplikacja z ekranu głównego ma osobną pamięć. Cele wpisane tutaj, w Safari, same do niej nie przejdą.</p>
+  <button id="browser">Używaj w przeglądarce mimo to</button>
+</div></section>
+<div id="app" hidden>
+  <div id="notice" role="alert" hidden><div class="col">Nie udało się zapisać zmian na tym telefonie. Zrób kopię w zakładce Dane, zanim zamkniesz aplikację.</div></div>
+  <header id="top" class="col"><h1>Cele i marzenia</h1><span id="today"></span></header>
+  <main id="view" tabindex="-1"></main>
+  <nav aria-label="Główne"><div class="col" id="tabs"></div></nav>
+</div>
+<dialog id="sheet" tabindex="-1" aria-label="Szczegóły"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const view = $('#view'), sheet = $('#sheet'), toast = $('#toast');
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const icon = (d, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const I = {
+    wall: 'M4 21l4-7 3 3 4-8 5 12zM15 9V3l4 1.500-4 1.500',
+    done: 'M5 12.500l4.500 4.500L19 7.500',
+    data: 'M12 3v11m-4-4l4 4 4-4M5 17v3h14v-3',
+    add: 'M12 5v14M5 12h14',
+    x: 'M6 6l12 12M18 6L6 18'
+  };
+
+  /* Daty lokalne */
+  const pad = n => String(n).padStart(2, '0');
+  const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dateOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const today = () => key(new Date());
+  const long = (k, year) => dateOf(k).toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', ...(year && {year: 'numeric'})});
+  const daysTo = k => Math.round((dateOf(k) - dateOf(today())) / 864e5);
+  const months = n => n === 1 ? 'miesiąc' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? `${n} miesiące` : `${n} miesięcy`;
+  const num = n => n.toLocaleString('pl-PL', {maximumFractionDigits: 2});
+  /* Puste pole = null, niezrozumiały tekst = NaN. Rozumie 10 000, 10.000, 1200,5 i 10 000 zł */
+  const parse = s => {
+    const t = s.replace(/\s/g, '');
+    if (!t) return null;
+    const m = t.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d+))?[^\d.,]*$/);
+    return m ? +`${m[1].replace(/\./g, '')}.${m[2] || 0}` : NaN;
+  };
+
+  function when(due, brief) {
+    if (!due) return 'bez terminu';
+    const n = daysTo(due);
+    if (n < 0) return `termin minął ${long(due, true)}`;
+    if (n === 0) return 'termin dziś';
+    if (n === 1) return 'termin jutro';
+    return n <= 90 ? `do ${long(due)}, za ${n} dni` : `do ${long(due, true)}` + (brief ? '' : `, za ${months(Math.round(n / 30.4))}`);
+  }
+
+  /* Każdy wpis (pamięć, kopia, formularz) przechodzi przez jedno czyszczenie */
+  function clean(g) {
+    const isDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+    return {
+      id: String(g.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+      kind: ['cel', 'codzien', 'marzenie'].includes(g.kind) ? g.kind : 'cel',
+      title: String(g.title || '').trim(),
+      due: isDay(g.due) ? g.due : null,
+      steps: Array.isArray(g.steps) ? g.steps.filter(s => s && s.t).map(s => ({t: String(s.t), done: !!s.done})) : [],
+      why: String(g.why || ''),
+      target: g.target > 0 ? +g.target : null, unit: String(g.unit || ''), now: g.now >= 0 && g.now !== null ? +g.now : null,
+      log: Array.isArray(g.log) ? [...new Set(g.log.filter(isDay))] : [],
+      done: isDay(g.done) ? g.done : null
+    };
+  }
+
+  function parseState(raw) {
+    const data = JSON.parse(raw), seen = new Set();
+    const items = data.items.map(clean).filter(g => g.title);
+    for (const g of items) { while (seen.has(g.id)) g.id += 'x'; seen.add(g.id); }
+    return {v: 1, items, backup: typeof data.backup === 'string' ? data.backup : null};
+  }
+
+  const KEY = 'cele:dane';
+  let state = {v: 1, items: [], backup: null}, tab = 'wall', open = null;
+  let locked = false;
+  function save() {
+    try { if (locked) throw 0; localStorage.setItem(KEY, JSON.stringify(state)); $('#notice').hidden = true; } catch { $('#notice').hidden = false; }
+  }
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch { $('#notice').hidden = false; }
+    if (raw === null) return;
+    try { state = parseState(raw); } catch {
+      /* Nieczytelnych danych nie nadpisujemy, zostają pod osobnym kluczem */
+      try { localStorage.setItem(`${KEY}:nieczytelne`, raw); } catch { locked = true; }
+      say('Nie udało się odczytać celów. Wczytaj kopię w zakładce Dane.');
+    }
+  }
+  const find = id => state.items.find(g => g.id === id);
+
+  /* Chwyt: nieregularny kształt liczony z id, więc każdy cel ma swój */
+  function blob(seedText, scale, dx = 0, dy = 0, sharp = false) {
+    let h = 2166136261;
+    for (const c of seedText) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507)) >>> 0) / 4294967296;
+    const n = 8, wide = 1 + rnd() * .12, turn = rnd() * 6;
+    const p = Array.from({length: n}, (_, i) => {
+      const a = turn + i / n * Math.PI * 2, r = (31 + rnd() * 13) * scale;
+      return [50 + dx + Math.cos(a) * r * wide, 49 + dy + Math.sin(a) * r];
+    });
+    const at = i => p[(i + n) % n], f = v => v.toFixed(1);
+    if (sharp) return 'M' + p.filter((_, i) => i % 2 === 0).map(q => q.map(f)).join('L') + 'Z';
+    return 'M' + at(0).map(f) + p.map((_, i) => {
+      const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+      return `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (d[0] - b[0]) / 6)} ${f(c[1] - (d[1] - b[1]) / 6)} ${c.map(f)}`;
+    }).join('') + 'Z';
+  }
+  const hold = (g, size) => `<svg class="shape" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="${blob(g.id, 1, 1, 5)}" style="fill:color-mix(in srgb,var(--${g.kind}) 48%,#06222e)"/>
+    <path d="${blob(g.id, 1)}" style="fill:var(--${g.kind})"/>
+    <path d="${blob(g.id, .68, -3, -4, true)}" fill="#fff" opacity=".2" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M55 54.500l4.800 2.800v5.500L55 65.600l-4.800-2.800v-5.500z" style="fill:color-mix(in srgb,var(--${g.kind}) 42%,#06222e)"/></svg>`;
+
+  function meta(g) {
+    if (g.kind === 'codzien') {
+      if (!g.log.length) return 'jeszcze nic nie zapisane';
+      const last = [...g.log].sort().at(-1), n = -daysTo(last);
+      return 'ostatnio ' + (n <= 0 ? 'dziś' : n === 1 ? 'wczoraj' : `${n} dni temu`);
+    }
+    const parts = [];
+    if (g.kind === 'cel') parts.push(when(g.due, true));
+    if (g.target && g.now !== null) parts.push(`${num(g.now)} z ${num(g.target)} ${g.unit}`.trim());
+    else if (g.steps.length) parts.push(`${g.steps.filter(s => s.done).length} z ${g.steps.length} ${g.steps.length === 1 ? 'kroku' : 'kroków'}`);
+    return parts.join(' · ') || 'na razie marzenie';
+  }
+
+  /* Ekrany */
+  const zones = [
+    ['codzien', 'Na co dzień', 58, 'Tu wiszą rzeczy bez końca, na przykład czytanie albo spacery.'],
+    ['cel', 'Cele', 86, 'Dodaj pierwszy cel przyciskiem na dole.'],
+    ['marzenie', 'Marzenia', 118, 'Dodaj coś, co na razie brzmi nierealnie.']
+  ];
+  function wall() {
+    const live = state.items.filter(g => !g.done);
+    if (!state.items.length) return `<div class="wall col"><section class="first"><h2>Ściana jest pusta</h2><p>Powieś pierwszy cel albo wczytaj cele z kopii.</p><button class="big" data-new>Dodaj pierwszy cel</button><button data-tab="data">Wczytaj cele z kopii</button></section></div>`;
+    return `<div class="wall col"><svg aria-hidden="true"><path fill="none" stroke="#dff1f7" stroke-opacity=".38" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 11"/></svg>${zones.map(([kind, name, size, hint]) => {
+      const due = g => g.kind === 'cel' && g.due || '9';
+      const list = live.filter(g => g.kind === kind).sort((a, b) => due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0);
+      return `<section class="zone ${kind}"><h2><span>${name}</span></h2>${list.length ? `<ul>${list.map(g => `<li><button class="grip" data-open="${esc(g.id)}">${hold(g, size)}<div><strong>${esc(g.title)}</strong><small${g.kind === 'cel' && g.due && daysTo(g.due) <= 14 ? ' class="soon"' : ''}>${esc(meta(g))}</small></div></button></li>`).join('')}</ul>` : `<p>${hint}</p>`}</section>`;
+    }).join('')}</div>`;
+  }
+  function route() {
+    const box = $('.wall'); if (!box?.querySelector('.grip')) return;
+    const o = box.getBoundingClientRect();
+    const pts = [...box.querySelectorAll('.grip .shape')].map(s => { const r = s.getBoundingClientRect(); return [r.x - o.x + r.width / 2, r.y - o.y + r.height / 2]; }).sort((a, b) => b[1] - a[1]);
+    box.querySelector('path').setAttribute('d', pts.map(([x, y], i) => {
+      if (!i) return `M${x} ${y}`;
+      const [px, py] = pts[i - 1], m = (y + py) / 2;
+      return `C${px} ${m} ${x} ${m} ${x} ${y}`;
+    }).join(''));
+  }
+  function donePage() {
+    const list = state.items.filter(g => g.done).sort((a, b) => a.done < b.done ? 1 : -1);
+    const next = state.items.filter(g => !g.done && g.kind === 'cel' && g.due && daysTo(g.due) >= 0).sort((a, b) => a.due < b.due ? -1 : 1)[0];
+    return `<div class="page col"><h2>Zrobione</h2>${list.length ? `<ul class="donelist">${list.map(g => `<li>${hold(g, 56)}<div><strong>${esc(g.title)}</strong><small>${long(g.done, true)}</small></div><button data-back="${esc(g.id)}">Przywróć</button></li>`).join('')}</ul>`
+      : `<p>Tu trafi każdy cel, który odhaczysz, razem z datą.${next ? ` Najbliższy termin: ${esc(next.title)}, ${long(next.due, true)}.` : ''}</p>`}</div>`;
+  }
+  const dataPage = () => `<div class="page col"><h2>Dane</h2><p>Cele zapisują się tylko na tym telefonie. Kopia przyda się przy zmianie telefonu albo po usunięciu aplikacji.</p>
+    <section class="block"><h3>Wczytaj kopię</h3><textarea id="paste" aria-label="Skopiowane cele" placeholder="Wklej tu skopiowane cele" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="err" id="pasteErr" role="alert" hidden></p><button id="restore">${state.items.length ? 'Zastąp cele tą kopią' : 'Wczytaj cele'}</button><label class="field">Albo wybierz plik<input type="file" id="file" accept=".json,application/json,text/plain"></label>${state.items.length && previous() ? '<button class="ghost" id="swap">Wróć do celów sprzed ostatniego wczytania</button>' : ''}</section>
+    <section class="block"><h3>Zrób kopię</h3><p>${state.backup ? `Ostatnia kopia: ${long(state.backup, true)}.` : 'Nie masz jeszcze żadnej kopii.'}</p><button class="big calm" id="copy"${state.items.length ? '' : ' disabled'}>Skopiuj wszystkie cele</button><button id="download"${state.items.length ? '' : ' disabled'}>Zapisz jako plik</button><textarea id="raw" readonly aria-label="Kopia do ręcznego skopiowania" hidden></textarea></section></div>`;
+
+  function render() {
+    const y = view.scrollTop;
+    const now = new Date();
+    $('#today').textContent = now.toLocaleDateString('pl-PL', {weekday: 'long', day: 'numeric', month: 'long'});
+    const changed = view.dataset.tab !== tab;
+    view.dataset.tab = tab;
+    view.className = tab === 'wall' ? 'up' : '';
+    view.innerHTML = tab === 'wall' ? wall() : tab === 'done' ? donePage() : dataPage();
+    view.scrollTop = changed ? 0 : y;
+    $('#tabs').innerHTML = [['wall', 'Ściana'], ['done', 'Zrobione'], ['data', 'Dane']].map(([id, name]) =>
+      `<button data-tab="${id}"${id === tab ? ' aria-current="page"' : ''}>${icon(I[id])}${name}</button>`).join('') + `<button class="add" data-new>${icon(I.add)}Dodaj</button>`;
+    route();
+  }
+
+  /* Arkusz celu */
+  const bar = right => `<div class="bar"><button type="button" class="x" data-close aria-label="Zamknij">${icon(I.x)}</button>${right}</div>`;
+  function detail(g) {
+    const t = today(), did = g.log.includes(t), month = g.log.filter(d => d.slice(0, 7) === t.slice(0, 7)).length;
+    return bar(`<button data-edit>Zmień</button>`) + `<div class="body">
+      <div class="hero">${hold(g, 96)}<div><h2>${esc(g.title)}</h2><p>${esc(g.kind === 'cel' ? when(g.due) : g.kind === 'codzien' ? 'na co dzień' : 'marzenie')}</p></div></div>
+      ${g.kind === 'codzien' ? `<section class="sec"><button class="big calm" data-log aria-pressed="${did}">${did ? 'Zapisane na dziś, cofnij' : 'Dziś coś zrobiłem'}</button><p>${month ? `W tym miesiącu: ${month} ${month === 1 ? 'raz' : 'razy'}.` : 'W tym miesiącu jeszcze nic.'}</p></section>` : ''}
+      ${g.kind === 'cel' && g.target ? `<section class="sec"><h3>Ile jest dziś</h3><div class="sum"><input id="now" inputmode="decimal" aria-label="Ile jest dziś" placeholder="wpisz" value="${g.now === null ? '' : num(g.now)}"><span>z ${num(g.target)} ${esc(g.unit)}</span></div><div class="track"><i id="fill" style="width:${Math.min(100, (g.now || 0) / g.target * 100)}%"></i></div><p class="err" id="nowErr" role="alert" hidden>Wpisz samą liczbę, na przykład 1200.</p></section>` : ''}
+      <section class="sec"><h3>Kroki</h3>${g.steps.length ? `<ul class="steps">${g.steps.map((s, i) => `<li><label><input type="checkbox" data-step="${i}"${s.done ? ' checked' : ''}><span>${esc(s.t)}</span></label><button data-drop="${i}" aria-label="Usuń krok: ${esc(s.t)}">${icon(I.x, 18)}</button></li>`).join('')}</ul>` : '<p>Jaki jest pierwszy, najmniejszy krok?</p>'}
+        <form class="inline" id="stepForm"><input id="step" aria-label="Nowy krok" placeholder="Dopisz krok" autocomplete="off" enterkeyhint="done"><button>Dodaj</button></form></section>
+      <section class="sec"><h3>Po co mi to</h3><textarea id="why" aria-label="Po co mi to" placeholder="Jedno zdanie do siebie na gorszy dzień">${esc(g.why)}</textarea></section>
+      <div class="acts">${g.kind === 'marzenie' ? '<button class="big dream" data-promote>Zamień na cel</button><button data-done>Spełnione</button>' : g.kind === 'cel' ? '<button class="big" data-done>Zrobione</button>' : ''}<button class="ghost" data-del>Usuń</button></div></div>`;
+  }
+
+  /* Formularz */
+  function form(g, kind) {
+    const k = kind || g?.kind || 'cel';
+    const opt = (v, n) => `<label style="--c:var(--${v})"><input type="radio" name="kind" value="${v}"${k === v ? ' checked' : ''}>${n}</label>`;
+    return `<form id="goalForm" novalidate>${bar('<button class="go">Zapisz</button>')}<div class="body">
+      <div class="field"><label for="title"><h2>${g ? 'Zmień' : 'Co chcesz zrobić?'}</h2></label><textarea id="title" placeholder="Na przykład: przebiec 10 kilometrów">${esc(g?.title || '')}</textarea><p class="err" id="titleErr" role="alert" hidden>Wpisz, o co chodzi, chociaż jednym słowem.</p></div>
+      <div class="seg" role="radiogroup" aria-label="Rodzaj">${opt('cel', 'Cel')}${opt('codzien', 'Na co dzień')}${opt('marzenie', 'Marzenie')}</div>
+      <div id="onlyCel" class="body" style="padding:0"${k === 'cel' ? '' : ' hidden'}>
+        <div class="field"><label for="due">Do kiedy (możesz pominąć)</label><input id="due" type="date" value="${g?.due || ''}"><div class="chips"><button type="button" data-in="1">Za miesiąc</button><button type="button" data-in="6">Za pół roku</button><button type="button" data-in="year">Koniec ${endYear()}</button><button type="button" data-in="0">Bez terminu</button></div></div>
+        <div class="field"><label for="target">Liczba do osiągnięcia (możesz pominąć)</label><div class="inline"><input id="target" inputmode="decimal" placeholder="10 000" value="${g?.target ? num(g.target) : ''}"><input id="unit" aria-label="Jednostka" placeholder="zł" style="flex:0 0 96px" value="${esc(g?.unit || '')}"></div><p class="err" id="targetErr" role="alert" hidden>Wpisz samą liczbę, na przykład 10 000.</p></div>
+      </div></div></form>`;
+  }
+  /* W grudniu "koniec roku" znaczy już kolejny rok */
+  const endYear = () => new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0);
+
+  function show(id, mode = 'detail', kind) {
+    open = {id, mode};
+    sheet.innerHTML = mode === 'detail' ? detail(find(id)) : form(id && find(id), kind);
+    if (!sheet.open) sheet.showModal();
+    sheet.focus();
+    sheet.scrollTop = 0;
+  }
+  function refresh() { const y = sheet.scrollTop; sheet.innerHTML = detail(find(open.id)); sheet.scrollTop = y; }
+  const commit = () => { save(); render(); };
+
+  let undo = null, timer;
+  function say(text, back) {
+    undo = back || null;
+    toast.innerHTML = `<span>${esc(text)}</span>${back ? '<button data-undo>Cofnij</button>' : ''}`;
+    try { toast.hidePopover(); } catch {}
+    toast.showPopover();
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.hidePopover(), back ? 6000 : 3500);
+  }
+  function withUndo(text, change, back) { change(); commit(); sheet.close(); say(text, () => { back(); commit(); }); }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (e.target === sheet) return sheet.close();
+    if (!b) return;
+    const d = b.dataset, g = open && find(open.id);
+    if ('undo' in d) { toast.hidePopover(); undo?.(); }
+    else if (d.open) show(d.open);
+    else if (d.tab) { tab = d.tab; render(); }
+    else if ('new' in d) show(null, 'form');
+    else if ('close' in d) sheet.close();
+    else if ('edit' in d) show(open.id, 'form');
+    else if ('promote' in d) show(open.id, 'form', 'cel');
+    else if ('log' in d) { const t = today(); g.log = g.log.includes(t) ? g.log.filter(x => x !== t) : [...g.log, t]; commit(); refresh(); }
+    else if (d.drop) { g.steps.splice(+d.drop, 1); commit(); refresh(); }
+    else if ('done' in d) withUndo(g.kind === 'marzenie' ? 'Spełnione. Jest w Zrobionych.' : 'Top! Jest w Zrobionych.', () => { g.done = today(); }, () => { const now = find(g.id); if (now) now.done = null; });
+    else if ('del' in d) withUndo('Usunięte.', () => { state.items = state.items.filter(x => x !== g); }, () => { if (!find(g.id)) state.items.push(g); });
+    else if (d.back) { find(d.back).done = null; commit(); say('Cel wrócił na ścianę.'); }
+    else if (d.in) {
+      const n = new Date();
+      let v = '';
+      if (d.in === 'year') v = `${endYear()}-12-31`;
+      else if (+d.in) { const last = new Date(n.getFullYear(), n.getMonth() + +d.in + 1, 0).getDate(); v = key(new Date(n.getFullYear(), n.getMonth() + +d.in, Math.min(n.getDate(), last), 12)); }
+      $('#due').value = v;
+    }
+    else if (b.id === 'copy') copyAll();
+    else if (b.id === 'swap') swapBack();
+    else if (b.id === 'download') downloadAll();
+    else if (b.id === 'restore') restore($('#paste').value);
+  });
+
+  function backedUp(text) { state.backup = today(); commit(); say(text); }
+  function copyAll() {
+    const text = JSON.stringify(state);
+    navigator.clipboard.writeText(text).then(() => backedUp('Skopiowane. Wklej do Notatek.'), () => {
+      const raw = $('#raw'); raw.value = text; raw.hidden = false; raw.focus(); raw.select();
+      say('Zaznaczyłem tekst kopii. Skopiuj go ręcznie.');
+    });
+  }
+  async function downloadAll() {
+    const name = `cele-kopia-${today()}.json`, text = JSON.stringify(state, null, 2);
+    const file = new File([text], name, {type: 'application/json'});
+    if (navigator.canShare?.({files: [file]})) {
+      try { await navigator.share({files: [file]}); return backedUp('Kopia gotowa.'); }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    backedUp('Kopia zapisuje się jako plik.');
+  }
+  const PREV = `${KEY}:poprzednie`;
+  const previous = () => { try { return parseState(localStorage.getItem(PREV)); } catch { return null; } };
+  function swapBack() {
+    const old = previous(); if (!old) return;
+    try { localStorage.setItem(PREV, JSON.stringify(state)); } catch { return say('Nie udało się wrócić do poprzednich celów.'); }
+    state = old; tab = 'wall'; commit(); say(`Wróciły poprzednie cele: ${old.items.length}.`);
+  }
+  function restore(text) {
+    let next;
+    try { next = parseState(text.trim()); if (!next.items.length) throw 0; } catch {
+      const err = $('#pasteErr'); err.textContent = 'To nie wygląda na kopię z tej aplikacji. Wklej cały skopiowany tekst.'; err.hidden = false; return;
+    }
+    const had = state.items.length;
+    if (had) try { localStorage.setItem(PREV, JSON.stringify(state)); } catch { return say('Brakuje miejsca na telefonie. Nic nie zmieniłem.'); }
+    locked = false; state = {...next, backup: today()}; tab = 'wall'; commit();
+    say(`Wczytane cele: ${next.items.length}.`, had ? swapBack : null);
+  }
+
+  document.addEventListener('submit', e => {
+    e.preventDefault();
+    if (e.target.id === 'stepForm') {
+      const t = $('#step').value.trim();
+      if (!t) return $('#step').focus();
+      find(open.id).steps.push({t, done: false}); commit(); refresh(); $('#step').focus();
+    } else {
+      const title = $('#title').value.trim();
+      if (!title) { $('#titleErr').hidden = false; return $('#title').focus(); }
+      const kind = $('[name=kind]:checked').value, cel = kind === 'cel', old = open.id && find(open.id), target = parse($('#target').value);
+      if (cel && Number.isNaN(target)) { $('#targetErr').hidden = false; return $('#target').focus(); }
+      const next = clean({...old, title, kind, ...(cel && {due: $('#due').value, target, unit: $('#unit').value.trim()})});
+      if (old) state.items[state.items.indexOf(old)] = next; else state.items.push(next);
+      tab = 'wall'; commit(); sheet.close();
+      if (!old) $(`[data-open="${CSS.escape(next.id)}"]`)?.scrollIntoView({block: 'center'});
+      say(old ? 'Zapisane.' : 'Wisi na ścianie.');
+    }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.dataset.step) { find(open.id).steps[+e.target.dataset.step].done = e.target.checked; commit(); }
+    if (e.target.id === 'file' && e.target.files[0]) e.target.files[0].text().then(t => { $('#paste').value = t; $('#pasteErr').hidden = true; $('#restore').focus(); });
+    if (e.target.name === 'kind') $('#onlyCel').hidden = e.target.value !== 'cel';
+  });
+  document.addEventListener('input', e => {
+    const g = open && find(open.id);
+    if (e.target.id === 'why') { g.why = e.target.value; save(); }
+    if (e.target.id === 'now') { const n = parse(e.target.value); $('#nowErr').hidden = !Number.isNaN(n); if (Number.isNaN(n)) return; g.now = n; $('#fill').style.width = Math.min(100, (g.now || 0) / g.target * 100) + '%'; commit(); }
+  });
+  sheet.addEventListener('close', () => { open = null; });
+  const sizes = new ResizeObserver(route);
+  sizes.observe(view);
+  document.fonts?.ready.then(route);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !sheet.open && tab !== 'data') render(); });
+
+  /* Druga otwarta karta zapisała zmiany */
+  addEventListener('storage', e => {
+    if (e.key !== KEY || !e.newValue) return;
+    load(); render();
+    if (open?.id && !find(open.id)) sheet.close();
+  });
+
+  function start() {
+    $('#install').hidden = true; $('#app').hidden = false;
+    navigator.storage?.persist?.().catch(() => {});
+    load(); render();
+  }
+  navigator.serviceWorker?.register('./sw.js', {scope: './'}).catch(e => console.warn('Tryb offline niedostępny.', e));
+  let browser = false;
+  try { browser = sessionStorage.getItem('cele:przegladarka') === '1'; } catch {}
+  if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || browser) start();
+  else {
+    $('#install').hidden = false;
+    $('#browser').addEventListener('click', () => { try { sessionStorage.setItem('cele:przegladarka', '1'); } catch {} start(); });
+  }
+}
+</script>
+</body>
+</html>

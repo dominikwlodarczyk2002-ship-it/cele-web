@@ -1,0 +1,5 @@
+*kopia*.json
+makieta/
+.gstack/
+.impeccable/
+.DS_Store
