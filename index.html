@@ -20,7 +20,7 @@
   color-scheme:dark;
   --wall:#06222e; --seam:#28505f; --panel:#0d3140; --field:#164353;
   --ink:#f1fbff; --muted:#b0cad4; --dark:#06222e;
-  --cel:#ff4f42; --codzien:#93d3e8; --marzenie:#ff9cc6;
+  --cel:#ff4f42; --codzien:#93d3e8; --marzenie:#ff9cc6; --musze:#ff4f42; --chce:#ff9cc6;
   --display:"Space Grotesk",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
@@ -43,10 +43,14 @@ svg{display:block;flex:none}
 
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 .col{width:100%;max-width:480px;margin-inline:auto;padding-inline:18px}
-#top{padding-block:14px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#top{padding-block:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 #top h1{font-size:24px}
-#top span{color:var(--muted);font-size:14px;white-space:nowrap}
+#top span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+#lock{width:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;color:var(--muted)}
+#lock[aria-pressed=true]{background:var(--codzien);color:var(--dark)}
+.mark{display:inline-block;vertical-align:-.12em;margin-left:7px;color:var(--codzien)}
 main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--seam);scrollbar-color:var(--seam) transparent}
+main:focus{outline:none}
 main.up{display:flex;flex-direction:column-reverse;background:radial-gradient(circle at 16px 16px,#17414f 1.7px,transparent 2.3px) 50% 0/32px 32px}
 
 /* Ściana: kolejność w DOM od dołu (codzienne) do góry (marzenia) */
@@ -75,6 +79,7 @@ main.up{display:flex;flex-direction:column-reverse;background:radial-gradient(ci
 nav{border-top:1px solid var(--seam);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
 nav .col{display:flex;gap:4px;padding-block:8px}
 nav button{flex:1;display:grid;justify-items:center;gap:3px;background:none;color:var(--muted);font-size:13px;padding:6px 2px}
+@media(max-width:360px){nav .col{gap:0;padding-inline:8px}nav button{font-size:12px}}
 nav [aria-current]{color:var(--ink)}
 nav [aria-current] svg{color:var(--cel)}
 nav .add{flex:1.15;background:var(--cel);color:var(--dark);border-radius:16px}
@@ -127,10 +132,16 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
 .steps{list-style:none;display:grid}
 .steps li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--seam)}
 .steps label{flex:1;display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
-.steps input{appearance:none;flex:none;width:26px;height:26px;min-height:0;padding:0;border:2px solid var(--muted);border-radius:8px;background:none;cursor:pointer}
-.steps input:checked{border-color:var(--cel);background:var(--cel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306222e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/100%}
+.steps input,.check input{appearance:none;flex:none;width:26px;height:26px;min-height:0;padding:0;border:2px solid var(--muted);border-radius:8px;background:none;cursor:pointer}
+.steps input:checked,.check input:checked{border-color:var(--cel);background:var(--cel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306222e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/100%}
 .steps input:checked+span{color:var(--muted);text-decoration:line-through}
 .steps button{background:none;color:var(--muted);width:44px;padding:0;display:grid;place-items:center}
+.steps .item{flex:1;width:auto;display:block;text-align:left;color:var(--ink);font:600 17px/1.25 var(--display);padding:14px 0 14px 12px}
+.shop h3{font-size:19px}
+.shop .block{gap:4px}
+.check{display:flex;align-items:center;gap:14px;font-weight:600;cursor:pointer}
+.check small{display:block;color:var(--muted);font-weight:500;font-size:14px;margin-top:2px}
+.pin{font:600 24px var(--display);letter-spacing:.2em;-webkit-text-security:disc}
 .inline{display:flex;gap:8px}
 .inline input{flex:1}
 .sum{display:flex;align-items:center;gap:10px;font:600 20px var(--display);white-space:nowrap}
@@ -144,6 +155,7 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
 .acts{display:grid;gap:10px}
 .ghost{background:none;color:var(--muted);text-decoration:underline;text-underline-offset:4px;justify-self:center}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg.two{grid-template-columns:1fr 1fr}
 .seg label{position:relative;display:grid;place-items:center;min-height:52px;border-radius:14px;background:var(--field);font-weight:600;font-size:15px;text-align:center;cursor:pointer}
 .seg input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
 .seg label:has(:checked){background:var(--c);color:var(--dark)}
@@ -181,7 +193,7 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
 </div></section>
 <div id="app" hidden>
   <div id="notice" role="alert" hidden><div class="col">Nie udało się zapisać zmian na tym telefonie. Zrób kopię w zakładce Dane, zanim zamkniesz aplikację.</div></div>
-  <header id="top" class="col"><h1>Cele i marzenia</h1><span id="today"></span></header>
+  <header id="top" class="col"><div><h1>Cele i marzenia</h1><span id="today"></span></div><button id="lock"></button></header>
   <main id="view" tabindex="-1"></main>
   <nav aria-label="Główne"><div class="col" id="tabs"></div></nav>
 </div>
@@ -199,7 +211,10 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
     done: 'M5 12.500l4.500 4.500L19 7.500',
     data: 'M12 3v11m-4-4l4 4 4-4M5 17v3h14v-3',
     add: 'M12 5v14M5 12h14',
-    x: 'M6 6l12 12M18 6L6 18'
+    x: 'M6 6l12 12M18 6L6 18',
+    shop: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+    locked: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+    unlocked: 'M6 11h12v9H6zM8.500 11V7a3.500 3.500 0 0 1 6.700-1.400'
   };
 
   /* Daty lokalne */
@@ -228,19 +243,24 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
     return n <= 90 ? `do ${long(due)}, za ${n} dni` : `do ${long(due, true)}` + (brief ? '' : `, za ${months(Math.round(n / 30.4))}`);
   }
 
+  /* Zakupy leżą w tej samej liście co cele, różnią się rodzajem */
+  const shop = g => g.kind === 'musze' || g.kind === 'chce';
+  const mark = g => g.secret ? `<svg class="mark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" role="img" aria-label="sekretne"><path d="${I.locked}"/></svg>` : '';
+
   /* Każdy wpis (pamięć, kopia, formularz) przechodzi przez jedno czyszczenie */
   function clean(g) {
     const isDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
     return {
       id: String(g.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
-      kind: ['cel', 'codzien', 'marzenie'].includes(g.kind) ? g.kind : 'cel',
+      kind: ['cel', 'codzien', 'marzenie', 'musze', 'chce'].includes(g.kind) ? g.kind : 'cel',
       title: String(g.title || '').trim(),
       due: isDay(g.due) ? g.due : null,
       steps: Array.isArray(g.steps) ? g.steps.filter(s => s && s.t).map(s => ({t: String(s.t), done: !!s.done})) : [],
       why: String(g.why || ''),
       target: g.target > 0 ? +g.target : null, unit: String(g.unit || ''), now: g.now >= 0 && g.now !== null ? +g.now : null,
       log: Array.isArray(g.log) ? [...new Set(g.log.filter(isDay))] : [],
-      done: isDay(g.done) ? g.done : null
+      done: isDay(g.done) ? g.done : null,
+      secret: g.secret === true
     };
   }
 
@@ -248,24 +268,63 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
     const data = JSON.parse(raw), seen = new Set();
     const items = data.items.map(clean).filter(g => g.title);
     for (const g of items) { while (seen.has(g.id)) g.id += 'x'; seen.add(g.id); }
-    return {v: 1, items, backup: typeof data.backup === 'string' ? data.backup : null};
+    const v = data.vault, sealed = v && ['salt', 'iv', 'data'].every(k => typeof v[k] === 'string');
+    return {items, backup: typeof data.backup === 'string' ? data.backup : null, vault: sealed ? {salt: v.salt, iv: v.iv, data: v.data} : null};
   }
 
   const KEY = 'cele:dane';
-  let state = {v: 1, items: [], backup: null}, tab = 'wall', open = null;
+  let state = {items: [], backup: null}, tab = 'wall', open = null;
   let locked = false;
-  function save() {
-    try { if (locked) throw 0; localStorage.setItem(KEY, JSON.stringify(state)); $('#notice').hidden = true; } catch { $('#notice').hidden = false; }
+
+  /* Sekretne wpisy: w pamięci i w kopii są tylko zaszyfrowane kluczem z PIN-u (vault).
+     Odszyfrowane żyją w state.items do zamknięcia kłódki albo wyjścia z aplikacji. */
+  let vault = null, vkey = null, last = '', queue = Promise.resolve();
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+  async function keyFrom(pin, salt = b64(crypto.getRandomValues(new Uint8Array(16)))) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return {salt, key: await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations: 600000}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt'])};
+  }
+  async function seal(k, text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return {salt: k.salt, iv: b64(iv), data: b64(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(text)))};
+  }
+  async function unseal(k, v) {
+    const text = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(v.iv)}, k.key, bytes(v.data));
+    return JSON.parse(new TextDecoder().decode(text)).map(clean);
+  }
+
+  /* Zapisy idą po kolei. swap podmienia zaszyfrowaną część przy wczytaniu kopii i kasowaniu sekretnych. */
+  function save(swap) {
+    const k = vkey, hidden = JSON.stringify(state.items.filter(g => g.secret));
+    const body = {v: 1, items: state.items.filter(g => !g.secret), backup: state.backup};
+    queue = queue.then(async () => {
+      vault = swap !== undefined ? swap : k ? await seal(k, hidden) : vault;
+      last = JSON.stringify({...body, vault});
+      if (locked) throw 0;
+      localStorage.setItem(KEY, last);
+      $('#notice').hidden = true;
+    }).catch(() => { $('#notice').hidden = false; });
+    return queue;
   }
   function load() {
     let raw = null;
     try { raw = localStorage.getItem(KEY); } catch { $('#notice').hidden = false; }
     if (raw === null) return;
-    try { state = parseState(raw); } catch {
+    try { adopt(parseState(raw)); last = raw; } catch {
       /* Nieczytelnych danych nie nadpisujemy, zostają pod osobnym kluczem */
       try { localStorage.setItem(`${KEY}:nieczytelne`, raw); } catch { locked = true; }
       say('Nie udało się odczytać celów. Wczytaj kopię w zakładce Dane.');
     }
+  }
+  function adopt(d) { vkey = null; vault = d.vault; state = {items: d.items.filter(g => !g.secret), backup: d.backup}; }
+  function lock() {
+    if (!vkey) return;
+    vkey = null; undo = null;
+    state.items = state.items.filter(g => !g.secret);
+    try { toast.hidePopover(); } catch {}
+    if (open && (open.id && !find(open.id) || $('#secret')?.checked)) sheet.close();
+    render();
   }
   const find = id => state.items.find(g => g.id === id);
 
@@ -313,11 +372,11 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
   ];
   function wall() {
     const live = state.items.filter(g => !g.done);
-    if (!state.items.length) return `<div class="wall col"><section class="first"><h2>Ściana jest pusta</h2><p>Powieś pierwszy cel albo wczytaj cele z kopii.</p><button class="big" data-new>Dodaj pierwszy cel</button><button data-tab="data">Wczytaj cele z kopii</button></section></div>`;
+    if (!state.items.some(g => !shop(g))) return `<div class="wall col"><section class="first"><h2>Ściana jest pusta</h2><p>Powieś pierwszy cel albo wczytaj cele z kopii.</p><button class="big" data-new>Dodaj pierwszy cel</button><button data-tab="data">Wczytaj cele z kopii</button></section></div>`;
     return `<div class="wall col"><svg aria-hidden="true"><path fill="none" stroke="#dff1f7" stroke-opacity=".38" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 11"/></svg>${zones.map(([kind, name, size, hint]) => {
       const due = g => g.kind === 'cel' && g.due || '9';
       const list = live.filter(g => g.kind === kind).sort((a, b) => due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0);
-      return `<section class="zone ${kind}"><h2><span>${name}</span></h2>${list.length ? `<ul>${list.map(g => `<li><button class="grip" data-open="${esc(g.id)}">${hold(g, size)}<div><strong>${esc(g.title)}</strong><small${g.kind === 'cel' && g.due && daysTo(g.due) <= 14 ? ' class="soon"' : ''}>${esc(meta(g))}</small></div></button></li>`).join('')}</ul>` : `<p>${hint}</p>`}</section>`;
+      return `<section class="zone ${kind}"><h2><span>${name}</span></h2>${list.length ? `<ul>${list.map(g => `<li><button class="grip" data-open="${esc(g.id)}">${hold(g, size)}<div><strong>${esc(g.title)}${mark(g)}</strong><small${g.kind === 'cel' && g.due && daysTo(g.due) <= 14 ? ' class="soon"' : ''}>${esc(meta(g))}</small></div></button></li>`).join('')}</ul>` : `<p>${hint}</p>`}</section>`;
     }).join('')}</div>`;
   }
   function route() {
@@ -330,26 +389,37 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
       return `C${px} ${m} ${x} ${m} ${x} ${y}`;
     }).join(''));
   }
+  function shopPage() {
+    const part = (kind, name, hint) => {
+      const list = state.items.filter(g => g.kind === kind && !g.done);
+      return `<section class="block"><h3>${name}</h3>${list.length ? `<ul class="steps">${list.map(g => `<li><input type="checkbox" data-buy="${esc(g.id)}" aria-label="Kupione: ${esc(g.title)}"><button class="item" data-open="${esc(g.id)}">${esc(g.title)}${mark(g)}</button></li>`).join('')}</ul>` : `<p>${hint}</p>`}</section>`;
+    };
+    const got = state.items.filter(g => shop(g) && g.done).sort((a, b) => a.done < b.done ? 1 : -1);
+    return `<div class="page shop col"><h2>Zakupy</h2>${part('musze', 'Muszę kupić', 'Nic pilnego do kupienia.')}${part('chce', 'Chciałbym kupić', 'Tu dopisz rzeczy, które mogą poczekać.')}${got.length ? `<section class="block"><h3>Kupione</h3><ul class="donelist">${got.map(g => `<li><div><strong>${esc(g.title)}${mark(g)}</strong><small>${long(g.done, true)}</small></div><button data-back="${esc(g.id)}">Przywróć</button></li>`).join('')}</ul></section>` : ''}</div>`;
+  }
   function donePage() {
-    const list = state.items.filter(g => g.done).sort((a, b) => a.done < b.done ? 1 : -1);
+    const list = state.items.filter(g => g.done && !shop(g)).sort((a, b) => a.done < b.done ? 1 : -1);
     const next = state.items.filter(g => !g.done && g.kind === 'cel' && g.due && daysTo(g.due) >= 0).sort((a, b) => a.due < b.due ? -1 : 1)[0];
-    return `<div class="page col"><h2>Zrobione</h2>${list.length ? `<ul class="donelist">${list.map(g => `<li>${hold(g, 56)}<div><strong>${esc(g.title)}</strong><small>${long(g.done, true)}</small></div><button data-back="${esc(g.id)}">Przywróć</button></li>`).join('')}</ul>`
+    return `<div class="page col"><h2>Zrobione</h2>${list.length ? `<ul class="donelist">${list.map(g => `<li>${hold(g, 56)}<div><strong>${esc(g.title)}${mark(g)}</strong><small>${long(g.done, true)}</small></div><button data-back="${esc(g.id)}">Przywróć</button></li>`).join('')}</ul>`
       : `<p>Tu trafi każdy cel, który odhaczysz, razem z datą.${next ? ` Najbliższy termin: ${esc(next.title)}, ${long(next.due, true)}.` : ''}</p>`}</div>`;
   }
-  const dataPage = () => `<div class="page col"><h2>Dane</h2><p>Cele zapisują się tylko na tym telefonie. Kopia przyda się przy zmianie telefonu albo po usunięciu aplikacji.</p>
-    <section class="block"><h3>Wczytaj kopię</h3><textarea id="paste" aria-label="Skopiowane cele" placeholder="Wklej tu skopiowane cele" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="err" id="pasteErr" role="alert" hidden></p><button id="restore">${state.items.length ? 'Zastąp cele tą kopią' : 'Wczytaj cele'}</button><label class="field">Albo wybierz plik<input type="file" id="file" accept=".json,application/json,text/plain"></label>${state.items.length && previous() ? '<button class="ghost" id="swap">Wróć do celów sprzed ostatniego wczytania</button>' : ''}</section>
-    <section class="block"><h3>Zrób kopię</h3><p>${state.backup ? `Ostatnia kopia: ${long(state.backup, true)}.` : 'Nie masz jeszcze żadnej kopii.'}</p><button class="big calm" id="copy"${state.items.length ? '' : ' disabled'}>Skopiuj wszystkie cele</button><button id="download"${state.items.length ? '' : ' disabled'}>Zapisz jako plik</button><textarea id="raw" readonly aria-label="Kopia do ręcznego skopiowania" hidden></textarea></section></div>`;
+  const dataPage = () => `<div class="page col"><h2>Dane</h2><p>Wszystko zapisuje się tylko na tym telefonie. Kopia przyda się przy zmianie telefonu albo po usunięciu aplikacji.</p>
+    <section class="block"><h3>Wczytaj</h3><textarea id="paste" aria-label="Skopiowany tekst" placeholder="Wklej tu skopiowany tekst" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="err" id="pasteErr" role="alert" hidden></p>${state.items.length || vault ? '<button class="big calm" id="append">Dopisz do obecnych</button><button id="restore">Zastąp wszystko tą kopią</button>' : '<button id="restore">Wczytaj</button>'}<label class="field">Albo wybierz plik<input type="file" id="file" accept=".json,application/json,text/plain"></label>${(state.items.length || vault) && previous() ? '<button class="ghost" id="swap">Wróć do stanu sprzed ostatniego zastąpienia</button>' : ''}</section>
+    <section class="block"><h3>Zrób kopię</h3><p>${state.backup ? `Ostatnia kopia: ${long(state.backup, true)}.` : 'Nie masz jeszcze żadnej kopii.'} Sekretne są w niej zaszyfrowane PIN-em.</p><button class="big calm" id="copy"${state.items.length || vault ? '' : ' disabled'}>Skopiuj wszystko</button><button id="download"${state.items.length || vault ? '' : ' disabled'}>Zapisz jako plik</button><textarea id="raw" readonly aria-label="Kopia do ręcznego skopiowania" hidden></textarea></section></div>`;
 
   function render() {
     const y = view.scrollTop;
     const now = new Date();
     $('#today').textContent = now.toLocaleDateString('pl-PL', {weekday: 'long', day: 'numeric', month: 'long'});
+    const lid = $('#lock');
+    lid.innerHTML = icon(vkey ? I.unlocked : I.locked, 22);
+    lid.ariaPressed = !!vkey; lid.ariaLabel = 'Sekretne widoczne'; lid.title = vkey ? 'Schowaj sekretne' : 'Odsłoń sekretne';
     const changed = view.dataset.tab !== tab;
     view.dataset.tab = tab;
     view.className = tab === 'wall' ? 'up' : '';
-    view.innerHTML = tab === 'wall' ? wall() : tab === 'done' ? donePage() : dataPage();
+    view.innerHTML = tab === 'wall' ? wall() : tab === 'shop' ? shopPage() : tab === 'done' ? donePage() : dataPage();
     view.scrollTop = changed ? 0 : y;
-    $('#tabs').innerHTML = [['wall', 'Ściana'], ['done', 'Zrobione'], ['data', 'Dane']].map(([id, name]) =>
+    $('#tabs').innerHTML = [['wall', 'Ściana'], ['shop', 'Zakupy'], ['done', 'Zrobione'], ['data', 'Dane']].map(([id, name]) =>
       `<button data-tab="${id}"${id === tab ? ' aria-current="page"' : ''}>${icon(I[id])}${name}</button>`).join('') + `<button class="add" data-new>${icon(I.add)}Dodaj</button>`;
     route();
   }
@@ -359,7 +429,7 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
   function detail(g) {
     const t = today(), did = g.log.includes(t), month = g.log.filter(d => d.slice(0, 7) === t.slice(0, 7)).length;
     return bar(`<button data-edit>Zmień</button>`) + `<div class="body">
-      <div class="hero">${hold(g, 96)}<div><h2>${esc(g.title)}</h2><p>${esc(g.kind === 'cel' ? when(g.due) : g.kind === 'codzien' ? 'na co dzień' : 'marzenie')}</p></div></div>
+      <div class="hero">${hold(g, 96)}<div><h2>${esc(g.title)}${mark(g)}</h2><p>${esc(g.kind === 'cel' ? when(g.due) : g.kind === 'codzien' ? 'na co dzień' : 'marzenie')}</p></div></div>
       ${g.kind === 'codzien' ? `<section class="sec"><button class="big calm" data-log aria-pressed="${did}">${did ? 'Zapisane na dziś, cofnij' : 'Dziś coś zrobiłem'}</button><p>${month ? `W tym miesiącu: ${month} ${month === 1 ? 'raz' : 'razy'}.` : 'W tym miesiącu jeszcze nic.'}</p></section>` : ''}
       ${g.kind === 'cel' && g.target ? `<section class="sec"><h3>Ile jest dziś</h3><div class="sum"><input id="now" inputmode="decimal" aria-label="Ile jest dziś" placeholder="wpisz" value="${g.now === null ? '' : num(g.now)}"><span>z ${num(g.target)} ${esc(g.unit)}</span></div><div class="track"><i id="fill" style="width:${Math.min(100, (g.now || 0) / g.target * 100)}%"></i></div><p class="err" id="nowErr" role="alert" hidden>Wpisz samą liczbę, na przykład 1200.</p></section>` : ''}
       <section class="sec"><h3>Kroki</h3>${g.steps.length ? `<ul class="steps">${g.steps.map((s, i) => `<li><label><input type="checkbox" data-step="${i}"${s.done ? ' checked' : ''}><span>${esc(s.t)}</span></label><button data-drop="${i}" aria-label="Usuń krok: ${esc(s.t)}">${icon(I.x, 18)}</button></li>`).join('')}</ul>` : '<p>Jaki jest pierwszy, najmniejszy krok?</p>'}
@@ -370,24 +440,52 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
 
   /* Formularz */
   function form(g, kind) {
-    const k = kind || g?.kind || 'cel';
+    const k = kind || g?.kind || 'cel', buy = shop({kind: k});
     const opt = (v, n) => `<label style="--c:var(--${v})"><input type="radio" name="kind" value="${v}"${k === v ? ' checked' : ''}>${n}</label>`;
     return `<form id="goalForm" novalidate>${bar('<button class="go">Zapisz</button>')}<div class="body">
-      <div class="field"><label for="title"><h2>${g ? 'Zmień' : 'Co chcesz zrobić?'}</h2></label><textarea id="title" placeholder="Na przykład: przebiec 10 kilometrów">${esc(g?.title || '')}</textarea><p class="err" id="titleErr" role="alert" hidden>Wpisz, o co chodzi, chociaż jednym słowem.</p></div>
-      <div class="seg" role="radiogroup" aria-label="Rodzaj">${opt('cel', 'Cel')}${opt('codzien', 'Na co dzień')}${opt('marzenie', 'Marzenie')}</div>
-      <div id="onlyCel" class="body" style="padding:0"${k === 'cel' ? '' : ' hidden'}>
+      <div class="field"><label for="title"><h2>${g ? 'Zmień' : buy ? 'Co chcesz kupić?' : 'Co chcesz zrobić?'}</h2></label><textarea id="title" placeholder="Na przykład: ${buy ? 'nowe buty wspinaczkowe' : 'przebiec 10 kilometrów'}">${esc(g?.title || '')}</textarea><p class="err" id="titleErr" role="alert" hidden>Wpisz, o co chodzi, chociaż jednym słowem.</p></div>
+      <div class="seg${buy ? ' two' : ''}" role="radiogroup" aria-label="Rodzaj">${buy ? opt('musze', 'Muszę kupić') + opt('chce', 'Chciałbym kupić') : opt('cel', 'Cel') + opt('codzien', 'Na co dzień') + opt('marzenie', 'Marzenie')}</div>
+      <label class="check"><input type="checkbox" id="secret"${g?.secret ? ' checked' : ''}><span>Sekretne<small>Widać dopiero po wpisaniu PIN-u</small></span></label>
+      ${buy ? (g ? '<div class="acts"><button type="button" class="ghost" data-del>Usuń</button></div>' : '') : `<div id="onlyCel" class="body" style="padding:0"${k === 'cel' ? '' : ' hidden'}>
         <div class="field"><label for="due">Do kiedy (możesz pominąć)</label><input id="due" type="date" value="${g?.due || ''}"><div class="chips"><button type="button" data-in="1">Za miesiąc</button><button type="button" data-in="6">Za pół roku</button><button type="button" data-in="year">Koniec ${endYear()}</button><button type="button" data-in="0">Bez terminu</button></div></div>
         <div class="field"><label for="target">Liczba do osiągnięcia (możesz pominąć)</label><div class="inline"><input id="target" inputmode="decimal" placeholder="10 000" value="${g?.target ? num(g.target) : ''}"><input id="unit" aria-label="Jednostka" placeholder="zł" style="flex:0 0 96px" value="${esc(g?.unit || '')}"></div><p class="err" id="targetErr" role="alert" hidden>Wpisz samą liczbę, na przykład 10 000.</p></div>
-      </div></div></form>`;
+      </div>`}</div></form>`;
+  }
+
+  /* PIN: after to czynność, która czeka na odsłonięcie sekretnych */
+  let after = null;
+  function askPin(next) { if (vkey) return next(); after = next; show(null, 'pin'); }
+  const pinField = (id, name) => `<label class="field">${name}<input class="pin" id="${id}" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
+  const pinForm = () => `<form id="pinForm" novalidate>${bar(`<button class="go">${vault ? 'Odsłoń' : 'Ustaw PIN'}</button>`)}<div class="body">
+      <div class="sec"><h2>${vault ? 'Wpisz PIN' : 'Ustaw PIN do sekretnych'}</h2><p>${vault ? 'Sekretne schowają się same, gdy wyjdziesz z aplikacji.' : 'Sekretne rzeczy zobaczysz dopiero po jego wpisaniu. PIN-u nie da się odzyskać, więc wybierz taki, który zapamiętasz.'}</p></div>
+      ${pinField('pin', 'PIN')}${vault ? '' : pinField('pin2', 'Powtórz PIN')}<p class="err" id="pinErr" role="alert" hidden></p>
+      ${vault ? '<button type="button" class="ghost" data-forgot>Nie pamiętam PIN-u</button>' : ''}</div></form>`;
+  const forgotPin = () => `${bar('')}<div class="body"><div class="sec"><h2>Usunąć wszystko, co sekretne?</h2><p>Bez PIN-u nie da się tego odczytać. Pozostałe cele i zakupy zostaną, a Ty ustawisz nowy PIN.</p></div>
+      <div class="acts"><button class="big" data-wipe>Usuń sekretne</button><button data-pin>Wróć do wpisania PIN-u</button></div></div>`;
+  async function pinSubmit(button) {
+    const fail = text => { button.disabled = false; $('#pinErr').textContent = text; $('#pinErr').hidden = false; $('#pin').select(); $('#pin').focus(); };
+    const pin = $('#pin').value.trim(), old = vault;
+    if (!old && pin.length < 4) return fail('PIN musi mieć co najmniej 4 znaki.');
+    if (!old && pin !== $('#pin2').value.trim()) return fail('PIN-y się różnią. Wpisz dwa razy ten sam.');
+    button.disabled = true;
+    let k, items = [];
+    try { k = await keyFrom(pin, old?.salt); if (old) items = await unseal(k, old); } catch { if ($('#pinErr')) fail('PIN się nie zgadza.'); return; }
+    /* Arkusz zamknięty albo pamięć podmieniona w czasie liczenia klucza */
+    if (open?.mode !== 'pin' || vault !== old || document.hidden) return;
+    vkey = k; state.items.push(...items);
+    const next = after; after = null;
+    if (next) return next();
+    commit(); sheet.close(); say(old ? 'Sekretne widoczne.' : 'PIN ustawiony.');
   }
   /* W grudniu "koniec roku" znaczy już kolejny rok */
   const endYear = () => new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0);
 
   function show(id, mode = 'detail', kind) {
     open = {id, mode};
-    sheet.innerHTML = mode === 'detail' ? detail(find(id)) : form(id && find(id), kind);
+    if (mode === 'detail' && shop(find(id))) open.mode = mode = 'form';
+    sheet.innerHTML = mode === 'pin' ? pinForm() : mode === 'forgot' ? forgotPin() : mode === 'detail' ? detail(find(id)) : form(id && find(id), kind);
     if (!sheet.open) sheet.showModal();
-    sheet.focus();
+    (mode === 'pin' ? $('#pin') : sheet).focus();
     sheet.scrollTop = 0;
   }
   function refresh() { const y = sheet.scrollTop; sheet.innerHTML = detail(find(open.id)); sheet.scrollTop = y; }
@@ -412,7 +510,11 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
     if ('undo' in d) { toast.hidePopover(); undo?.(); }
     else if (d.open) show(d.open);
     else if (d.tab) { tab = d.tab; render(); }
-    else if ('new' in d) show(null, 'form');
+    else if (b.id === 'lock') vkey ? lock() : show(null, 'pin');
+    else if ('pin' in d) show(null, 'pin');
+    else if ('forgot' in d) show(null, 'forgot');
+    else if ('wipe' in d) save(null).then(() => show(null, 'pin'));
+    else if ('new' in d) show(null, 'form', tab === 'shop' ? 'musze' : 'cel');
     else if ('close' in d) sheet.close();
     else if ('edit' in d) show(open.id, 'form');
     else if ('promote' in d) show(open.id, 'form', 'cel');
@@ -420,7 +522,7 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
     else if (d.drop) { g.steps.splice(+d.drop, 1); commit(); refresh(); }
     else if ('done' in d) withUndo(g.kind === 'marzenie' ? 'Spełnione. Jest w Zrobionych.' : 'Top! Jest w Zrobionych.', () => { g.done = today(); }, () => { const now = find(g.id); if (now) now.done = null; });
     else if ('del' in d) withUndo('Usunięte.', () => { state.items = state.items.filter(x => x !== g); }, () => { if (!find(g.id)) state.items.push(g); });
-    else if (d.back) { find(d.back).done = null; commit(); say('Cel wrócił na ścianę.'); }
+    else if (d.back) { const it = find(d.back); it.done = null; commit(); say(shop(it) ? 'Wróciło na listę.' : 'Cel wrócił na ścianę.'); }
     else if (d.in) {
       const n = new Date();
       let v = '';
@@ -432,18 +534,19 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
     else if (b.id === 'swap') swapBack();
     else if (b.id === 'download') downloadAll();
     else if (b.id === 'restore') restore($('#paste').value);
+    else if (b.id === 'append') restore($('#paste').value, true);
   });
 
   function backedUp(text) { state.backup = today(); commit(); say(text); }
   function copyAll() {
-    const text = JSON.stringify(state);
+    const text = last;
     navigator.clipboard.writeText(text).then(() => backedUp('Skopiowane. Wklej do Notatek.'), () => {
       const raw = $('#raw'); raw.value = text; raw.hidden = false; raw.focus(); raw.select();
       say('Zaznaczyłem tekst kopii. Skopiuj go ręcznie.');
     });
   }
   async function downloadAll() {
-    const name = `cele-kopia-${today()}.json`, text = JSON.stringify(state, null, 2);
+    const name = `cele-kopia-${today()}.json`, text = last;
     const file = new File([text], name, {type: 'application/json'});
     if (navigator.canShare?.({files: [file]})) {
       try { await navigator.share({files: [file]}); return backedUp('Kopia gotowa.'); }
@@ -459,18 +562,29 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
   const previous = () => { try { return parseState(localStorage.getItem(PREV)); } catch { return null; } };
   function swapBack() {
     const old = previous(); if (!old) return;
-    try { localStorage.setItem(PREV, JSON.stringify(state)); } catch { return say('Nie udało się wrócić do poprzednich celów.'); }
-    state = old; tab = 'wall'; commit(); say(`Wróciły poprzednie cele: ${old.items.length}.`);
+    try { localStorage.setItem(PREV, last); } catch { return say('Nie udało się wrócić do poprzedniego stanu.'); }
+    adopt(old); tab = 'wall'; save(old.vault); render(); say(`Wróciły poprzednie wpisy: ${old.items.length}.`);
   }
-  function restore(text) {
+  function restore(text, add) {
     let next;
-    try { next = parseState(text.trim()); if (!next.items.length) throw 0; } catch {
+    try { next = parseState(text.trim()); if (!next.items.length && !next.vault) throw 0; } catch {
       const err = $('#pasteErr'); err.textContent = 'To nie wygląda na kopię z tej aplikacji. Wklej cały skopiowany tekst.'; err.hidden = false; return;
     }
-    const had = state.items.length;
-    if (had) try { localStorage.setItem(PREV, JSON.stringify(state)); } catch { return say('Brakuje miejsca na telefonie. Nic nie zmieniłem.'); }
-    locked = false; state = {...next, backup: today()}; tab = 'wall'; commit();
-    say(`Wczytane cele: ${next.items.length}.`, had ? swapBack : null);
+    const plain = next.items.filter(g => g.secret);
+    if (add) {
+      const same = (a, b) => a.id === b.id || a.kind === b.kind && a.title.toLowerCase() === b.title.toLowerCase();
+      const put = () => {
+        const fresh = next.items.filter(n => !state.items.some(o => same(o, n)));
+        state.items.push(...fresh); tab = next.items.some(shop) ? 'shop' : 'wall'; commit(); sheet.close();
+        say(`Dopisane: ${fresh.length}.${next.vault ? ' Sekretne z kopii wczytasz tylko przez „Zastąp wszystko”.' : ''}`, fresh.length ? () => { state.items = state.items.filter(g => !fresh.includes(g)); commit(); } : null);
+      };
+      return plain.length ? askPin(put) : put();
+    }
+    const had = state.items.length || vault;
+    if (had) try { localStorage.setItem(PREV, last); } catch { return say('Brakuje miejsca na telefonie. Nic nie zmieniłem.'); }
+    locked = false; adopt({...next, backup: today()}); tab = 'wall'; render();
+    const done = () => say(`Wczytane: ${next.items.length}.${next.vault ? ' Sekretne odsłoni PIN z tej kopii.' : ''}`, had ? swapBack : null);
+    save(next.vault).then(() => plain.length ? askPin(() => { state.items.push(...plain); commit(); sheet.close(); done(); }) : done());
   }
 
   document.addEventListener('submit', e => {
@@ -479,38 +593,51 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
       const t = $('#step').value.trim();
       if (!t) return $('#step').focus();
       find(open.id).steps.push({t, done: false}); commit(); refresh(); $('#step').focus();
-    } else {
+    } else if (e.target.id === 'pinForm') pinSubmit(e.target.querySelector('.go'));
+    else {
       const title = $('#title').value.trim();
       if (!title) { $('#titleErr').hidden = false; return $('#title').focus(); }
-      const kind = $('[name=kind]:checked').value, cel = kind === 'cel', old = open.id && find(open.id), target = parse($('#target').value);
+      const kind = $('[name=kind]:checked').value, cel = kind === 'cel', old = open.id && find(open.id), target = cel ? parse($('#target').value) : null;
       if (cel && Number.isNaN(target)) { $('#targetErr').hidden = false; return $('#target').focus(); }
-      const next = clean({...old, title, kind, ...(cel && {due: $('#due').value, target, unit: $('#unit').value.trim()})});
-      if (old) state.items[state.items.indexOf(old)] = next; else state.items.push(next);
-      tab = 'wall'; commit(); sheet.close();
-      if (!old) $(`[data-open="${CSS.escape(next.id)}"]`)?.scrollIntoView({block: 'center'});
-      say(old ? 'Zapisane.' : 'Wisi na ścianie.');
+      const next = clean({...old, title, kind, secret: $('#secret').checked, ...(cel && {due: $('#due').value, target, unit: $('#unit').value.trim()})});
+      const put = () => {
+        if (old) state.items[state.items.indexOf(old)] = next; else state.items.push(next);
+        tab = shop(next) ? 'shop' : 'wall'; commit(); sheet.close();
+        if (!old) $(`[data-open="${CSS.escape(next.id)}"]`)?.scrollIntoView({block: 'center'});
+        say(old ? 'Zapisane.' : shop(next) ? 'Jest na liście.' : 'Wisi na ścianie.');
+      };
+      next.secret ? askPin(put) : put();
     }
   });
   document.addEventListener('change', e => {
+    if (e.target.dataset.buy) {
+      const {id} = find(e.target.dataset.buy), set = day => { const it = find(id); if (it) it.done = day; commit(); };
+      set(today()); say('Kupione.', () => set(null));
+    }
     if (e.target.dataset.step) { find(open.id).steps[+e.target.dataset.step].done = e.target.checked; commit(); }
     if (e.target.id === 'file' && e.target.files[0]) e.target.files[0].text().then(t => { $('#paste').value = t; $('#pasteErr').hidden = true; $('#restore').focus(); });
-    if (e.target.name === 'kind') $('#onlyCel').hidden = e.target.value !== 'cel';
+    if (e.target.name === 'kind' && $('#onlyCel')) $('#onlyCel').hidden = e.target.value !== 'cel';
   });
   document.addEventListener('input', e => {
     const g = open && find(open.id);
     if (e.target.id === 'why') { g.why = e.target.value; save(); }
     if (e.target.id === 'now') { const n = parse(e.target.value); $('#nowErr').hidden = !Number.isNaN(n); if (Number.isNaN(n)) return; g.now = n; $('#fill').style.width = Math.min(100, (g.now || 0) / g.target * 100) + '%'; commit(); }
   });
-  sheet.addEventListener('close', () => { open = null; });
+  sheet.addEventListener('close', () => {
+    /* close przychodzi z opóźnieniem, arkusz mógł się już otworzyć ponownie */
+    if (sheet.open) return;
+    open = null;
+    if (after) { after = null; say('Nie zapisałem, bo zabrakło kodu PIN.'); }
+  });
   const sizes = new ResizeObserver(route);
   sizes.observe(view);
   document.fonts?.ready.then(route);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !sheet.open && tab !== 'data') render(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) lock(); else if (!sheet.open && tab !== 'data') render(); });
 
   /* Druga otwarta karta zapisała zmiany */
   addEventListener('storage', e => {
     if (e.key !== KEY || !e.newValue) return;
-    load(); render();
+    lock(); load(); render();
     if (open?.id && !find(open.id)) sheet.close();
   });
 

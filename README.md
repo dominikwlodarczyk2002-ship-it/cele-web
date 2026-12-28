@@ -1,12 +1,14 @@
 # Cele i marzenia
 
-Aplikacja webowa na iPhone'a do zapisywania celów i marzeń. Cele wiszą jak chwyty na ścianie wspinaczkowej: rzeczy codzienne na dole, cele z terminem wyżej, marzenia na górze.
+Aplikacja webowa na iPhone'a do zapisywania celów i marzeń. Cele wiszą jak chwyty na ścianie wspinaczkowej: rzeczy codzienne na dole, cele z terminem wyżej, marzenia na górze. Zakładka Zakupy ma dwie listy: „Muszę kupić” i „Chciałbym kupić”.
 
 1. Otwórz [Cele i marzenia](https://dominikwlodarczyk2002-ship-it.github.io/cele-web/) w Safari na iPhonie.
 2. Stuknij „...” przy adresie, potem „Udostępnij”, „Pokaż więcej” i „Do ekranu głównego”.
 3. Zostaw włączone „Otwórz jako aplikację www”, stuknij „Dodaj” i uruchom Cele z ekranu głównego.
 
-Dane zapisują się tylko na telefonie (`localStorage`, klucz `cele:dane`). Aplikacja startuje pusta. W zakładce Dane można wczytać kopię, skopiować wszystkie cele albo zapisać je jako plik JSON.
+Dane zapisują się tylko na telefonie (`localStorage`, klucz `cele:dane`). Aplikacja startuje pusta. W zakładce Dane można dopisać wpisy do obecnych, zastąpić wszystko kopią, skopiować wszystkie cele albo zapisać je jako plik JSON.
+
+Wpisy oznaczone jako sekretne są zaszyfrowane kluczem z PIN-u (PBKDF2, AES-GCM), także w kopii. Odsłania je kłódka w nagłówku, a wyjście z aplikacji chowa je z powrotem. Zapomnianego PIN-u nie da się odzyskać.
 
 **To repozytorium jest publiczne.** Nie dodawaj do niego kopii danych ani przykładów z prawdziwymi celami.
 
