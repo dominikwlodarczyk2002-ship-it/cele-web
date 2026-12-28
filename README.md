@@ -8,6 +8,8 @@ Aplikacja webowa na iPhone'a do zapisywania celów i marzeń. Cele wiszą jak ch
 
 Dane zapisują się tylko na telefonie (`localStorage`, klucz `cele:dane`). Aplikacja startuje pusta. W zakładce Dane można dopisać wpisy do obecnych, zastąpić wszystko kopią, skopiować wszystkie cele albo zapisać je jako plik JSON.
 
+Przycisk „Claude” w nagłówku zamienia podyktowany tekst na propozycje: nowe cele i zakupy oraz zmiany w obecnych. Zapisują się tylko zaznaczone. Propozycje przychodzą z prywatnej usługi na Macu właściciela (adres i hasło podaje się w zakładce Dane, zostają w telefonie i nie trafiają do kopii) albo ręcznie, przez aplikację Claude: skopiuj polecenie, wklej odpowiedź. Do Claude idzie tekst i lista niezakończonych wpisów, bez sekretnych.
+
 Wpisy oznaczone jako sekretne są zaszyfrowane kluczem z PIN-u (PBKDF2, AES-GCM), także w kopii. Odsłania je kłódka w nagłówku, a wyjście z aplikacji chowa je z powrotem. Zapomnianego PIN-u nie da się odzyskać.
 
 **To repozytorium jest publiczne.** Nie dodawaj do niego kopii danych ani przykładów z prawdziwymi celami.
