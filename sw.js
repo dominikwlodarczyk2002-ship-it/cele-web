@@ -1,4 +1,4 @@
-const WERSJA = '3';
+const WERSJA = '4';
 const PREFIX = 'cele-web-';
 const CACHE = PREFIX + WERSJA;
 const INDEX = new URL('./index.html', self.registration.scope).href;
