@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cele i marzenia</title>
-<meta name="description" content="Cele i marzenia jako ściana wspinaczkowa. Dane zostają na telefonie.">
+<meta name="description" content="Cele i marzenia jako ściana wspinaczkowa. Dane zostają na Twoich urządzeniach.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06222e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,7 +46,8 @@ svg{display:block;flex:none}
 #top{padding-block:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 #top h1{font-size:24px}
 #top span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
-#top .right{display:flex;gap:6px;align-items:center}
+#top #link{font-size:13px}
+#top .right{flex:none;display:flex;gap:6px;align-items:center}
 #ask{display:flex;align-items:center;gap:7px;font-size:15px;padding-inline:12px 14px;border-radius:22px;color:var(--codzien)}
 #lock{flex:none;width:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;color:var(--muted)}
 #lock[aria-pressed=true]{background:var(--codzien);color:var(--dark)}
@@ -54,6 +55,19 @@ svg{display:block;flex:none}
 main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--seam);scrollbar-color:var(--seam) transparent}
 main:focus{outline:none}
 main.up{display:flex;flex-direction:column-reverse;background:radial-gradient(circle at 16px 16px,#17414f 1.7px,transparent 2.3px) 50% 0/32px 32px}
+
+/* Dwie wersje tej samej rzeczy: telefon i komputer */
+#diff{background:var(--panel);border-top:1px solid var(--seam)}
+#diff .col{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px;font-size:15px;font-weight:600}
+#diff .go{flex:none;font-size:15px;background:var(--cel);color:var(--dark)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{display:grid;align-content:start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:none}
+.pick small{color:var(--muted);font-size:14px;font-weight:500}
+.pick span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.pick [aria-pressed=true]{background:var(--codzien);border-color:var(--codzien);color:var(--dark)}
+.pick [aria-pressed=true] small{color:inherit}
+.sec h4{margin:0;font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--muted)}
+.sec h3{overflow-wrap:anywhere}
 
 /* Ściana: kolejność w DOM od dołu (codzienne) do góry (marzenia) */
 .wall{position:relative;display:flex;flex-direction:column-reverse;flex:none;padding-block:8px 20px}
@@ -89,7 +103,7 @@ main.up{display:flex;flex-direction:column-reverse;background:radial-gradient(ci
 .shape{transition:filter .15s}
 
 /* Pasek dolny */
-nav{border-top:1px solid var(--seam);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+nav{border-top:1px solid var(--seam);background:var(--panel);padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 14px))}
 nav .col{display:flex;gap:4px;padding-block:8px}
 nav button{flex:1;display:grid;justify-items:center;gap:3px;background:none;color:var(--muted);font-size:13px;padding:6px 2px}
 @media(max-width:360px){#ask svg{display:none}#top h1{font-size:19px}#top span{font-size:13px}nav .col{gap:0;padding-inline:8px}nav button{font-size:12px}}
@@ -102,12 +116,16 @@ nav .add{flex:1.15;background:var(--cel);color:var(--dark);border-radius:16px}
 .first h2{font-size:26px}
 .first p{color:var(--muted)}
 .first h2,.first p{background:var(--wall)}
-#install{position:fixed;inset:0;overflow:auto;padding-block:calc(28px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-bottom))}
-#install h1{font-size:32px;margin-block:20px 24px}
+#install,#connect{position:fixed;inset:0;overflow:auto;padding-block:calc(28px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-bottom))}
+#install h1,#connect h1{font-size:32px;margin-block:20px 24px}
 #install ol{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 #install li{display:flex;gap:14px;align-items:center}
 #install li svg{color:var(--cel)}
 #install p{color:var(--muted);margin-block:28px 14px}
+#connect p{color:var(--muted)}
+#connect form{display:grid;gap:14px;margin-top:24px}
+#connect form .err{color:#ffb3ab}
+#connect .hint{margin-top:14px}
 #notice{background:#ffd9d5;color:#5c0f08;font-weight:600;font-size:15px;padding-block:10px;text-align:center}
 
 /* Zrobione i Dane */
@@ -183,6 +201,8 @@ dialog[open]{animation:up .28s cubic-bezier(.16,1,.3,1)}
 .ideas .fix{display:grid;gap:8px;padding:12px 0}
 .fix div{display:flex;gap:8px}
 .fix select{flex:1}
+/* Pole daty na iPhonie ma własną szerokość i wychodziło poza ekran */
+@supports (-webkit-touch-callout:none){input[type=date]{appearance:none}}
 select{appearance:none;font:600 16px Inter,system-ui,sans-serif;color:inherit;border:1px solid var(--seam);border-radius:12px;min-height:44px;padding:10px 38px 10px 14px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b0cad4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") right 10px center/20px no-repeat}
 .foot{position:sticky;bottom:0;z-index:2;background:var(--panel);padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--seam)}
 .body:has(+.foot){padding-bottom:20px}
@@ -256,18 +276,511 @@ p.err{color:#ffb3ab;font-size:15px}
     <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8 12h8m-4-4v8"/></svg><span>Stuknij „Pokaż więcej” i wybierz „Do ekranu głównego”.</span></li>
     <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg><span>Zostaw włączone „Otwórz jako aplikację www” i stuknij „Dodaj”.</span></li>
   </ol>
+  <p id="onComputer" hidden>Na komputerze otwórz <a href="http://127.0.0.1:7697/cele/">http://127.0.0.1:7697/cele/</a> - tam Cele łączą się z telefonem.</p>
   <p>Aplikacja z ekranu głównego ma osobną pamięć. Cele wpisane tutaj, w Safari, same do niej nie przejdą.</p>
   <button id="browser">Używaj w przeglądarce mimo to</button>
 </div></section>
+<section id="connect" hidden><div class="col">
+  <img src="./icons/icon.svg" width="72" height="72" alt="" style="border-radius:18px">
+  <h1></h1>
+  <p id="connectText" role="status"></p>
+  <form id="connectForm" novalidate hidden><label class="field">Hasło<input id="connectPass" type="password" autocomplete="off"></label><p class="err" id="connectErr" role="alert" hidden></p><button class="big">Połącz</button></form>
+  <p class="hint" id="connectMore">Telefon łączy się w zakładce Dane, w części Połączenie z Makiem.</p>
+</div></section>
 <div id="app" hidden>
-  <div id="notice" role="alert" hidden><div class="col">Nie udało się zapisać zmian na tym telefonie. Zrób kopię w zakładce Dane, zanim zamkniesz aplikację.</div></div>
-  <header id="top" class="col"><div><h1>Cele i marzenia</h1><span id="today"></span></div><div class="right"><button id="ask" data-ask></button><button id="lock"></button></div></header>
+  <div id="notice" role="alert" hidden><div class="col">Nie udało się zapisać zmian <span id="here">na tym telefonie</span>. Zrób kopię w zakładce Dane, zanim zamkniesz aplikację.</div></div>
+  <header id="top" class="col"><div><h1>Cele i marzenia</h1><span id="today"></span><span id="link" hidden></span></div><div class="right"><button id="ask" data-ask></button><button id="lock"></button></div></header>
+  <div id="diff" role="status" hidden><div class="col"><span id="diffText"></span><button class="go" data-diff>Wybierz</button></div></div>
   <main id="view" tabindex="-1"></main>
   <nav aria-label="Główne"><div class="col" id="tabs"></div></nav>
 </div>
 <dialog id="sheet" tabindex="-1" aria-label="Szczegóły"></dialog>
 <div id="toast" popover="manual" role="status"></div>
 
+<script data-kopia="sync.js">
+/*
+ * Synchronizacja telefonu z komputerem przez usługę na Macu (nawyki-most, POST /sync/<aplikacja>).
+ *
+ * Źródło: nawyki-most/klient/sync.js. Nawyki i Cele mają w index.html wklejoną kopię, żeby strona
+ * i ten kod zawsze były w tej samej wersji. Zmieniaj źródło, a kopie wstawia `node klient/wstaw.mjs`.
+ *
+ * Dane aplikacji to dokumenty {ścieżka: obiekt}. Urządzenie pamięta bazę, czyli dokumenty z ostatniej
+ * synchronizacji, i z trzech wersji (baza, moja, tamta) składa jedną: różne pola łączą się same, liczniki
+ * sumują przyrosty, a wpis usunięty tu i zmieniony tam zostaje. Gdy oba urządzenia wpisały w to samo pole
+ * co innego, wygrywa telefon, a druga wartość czeka na liście różnic. Nic nie znika po cichu.
+ */
+const Sync = (() => {
+  'use strict';
+
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  // Kolejność kluczy i pola bez wartości nie mają znaczenia.
+  function canon(value) {
+    if (Array.isArray(value)) return `[${value.map(canon).join()}]`;
+    if (!isObject(value)) return JSON.stringify(value) ?? 'null';
+    return `{${Object.keys(value).filter(key => value[key] !== undefined).sort()
+      .map(key => `${JSON.stringify(key)}:${canon(value[key])}`).join()}}`;
+  }
+  const same = (a, b) => a === b || canon(a) === canon(b);
+  const copy = data => JSON.parse(JSON.stringify(data));
+
+  /* Zasady łączenia pól. `empty` to wartość pola, którego brakuje albo którego nikt jeszcze nie ustawił. */
+  const value = (empty = null) => ({kind: 'value', empty});
+  const counter = (min = 0, max = Infinity) => ({kind: 'counter', empty: 0, min, max});
+  const set = () => ({kind: 'set', empty: []});
+  const amounts = () => ({kind: 'amounts', empty: []});
+  const latest = () => ({kind: 'latest', empty: null});
+  const list = (key, fields, fix = entry => entry) => ({kind: 'list', empty: [], key, fields, fix});
+
+  const goals = (fields, fix) => ({
+    fields: {cele: list('id', fields, fix), pominiete: value(false), zmieniono: latest()},
+    // Dzień z celami nie jest pominięty, nawet gdy drugie urządzenie zdążyło go pominąć.
+    fix: data => data.cele?.length ? {...data, pominiete: false} : data
+  });
+  const habits = {
+    config: {fields: {
+      od: value(8), do: value(22), celPobudki: value('06:30'), celSpania: value('23:00'), wylaczoneCalkiem: value(false),
+      pytanieOCele: value(true), celibatEtykiety: value({}), higienaPunkty: value([]),
+      podsumowanieTygodnia: latest(), migracjaPobudki: latest(), migracjaHigieny: latest()
+    }},
+    days: {fields: {
+      woda: counter(), wodaMl: amounts(), wstawanie: counter(), posilki: counter(0, 3), rozciaganie: counter(0, 1),
+      pamietnik: counter(0, 1), tabletki: value(false), bialko: value(false), kolagen: value(false),
+      checkins: set(), drzemki: set(), drzemkaSnu: latest(), zmieniono: latest()
+    }},
+    // Decyzja „co dalej” ma sens tylko przy celu, który się nie udał.
+    'cele-dnia': goals({}, goal => ['czesciowo', 'nie'].includes(goal.stan) ? goal : {...goal, decyzja: null}),
+    'cele-tygodnia': goals({razy: value(1), reczne: counter(-Infinity)})
+  };
+  const wish = {
+    // Po wpisie schowanym w sejfie zostaje znacznik {secret: true}. Cudza edycja nie może go odsłonić.
+    wins: data => data?.secret === true,
+    fields: {
+      kind: value('cel'), title: value(''), why: value(''), unit: value(''), secret: value(false),
+      steps: list('t', {done: value(false)}), log: set()
+    }
+  };
+  const schemas = {
+    nawyki: path => habits[path.split('/')[0]] || {},
+    // Sejf jest zaszyfrowany, więc da się go wziąć tylko w całości.
+    cele: path => path === 'sejf' ? {whole: true} : wish
+  };
+
+  // Powtórzony klucz (dwa takie same kroki) dostaje dopisek, żeby żaden wpis nie wypadł.
+  function indexItems({key}, items) {
+    const index = new Map();
+    for (const entry of Array.isArray(items) ? items : []) {
+      let id = String(entry?.[key]);
+      while (index.has(id)) id += '\u0001';
+      index.set(id, entry);
+    }
+    return index;
+  }
+  // `pole` to droga do wartości w dokumencie, np. ['waga'] albo ['cele', id, 'tekst'].
+  function readField(rules, data, [name, ...rest]) {
+    if (name === undefined) return data;
+    const rule = rules.fields?.[name], found = data?.[name];
+    if (!rest.length) return found === undefined ? rule?.empty ?? null : found;
+    const entry = indexItems(rule, found).get(rest[0]);
+    return entry && readField(rule, entry, rest.slice(1));
+  }
+  function writeField(rules, data, [name, ...rest], next) {
+    if (name === undefined) return next;
+    if (!rest.length) return {...data, [name]: next};
+    const rule = rules.fields[name];
+    return {...data, [name]: [...indexItems(rule, data[name])].map(([id, entry]) =>
+      id === rest[0] ? rule.fix(writeField(rule, entry, rest.slice(1), next)) : entry)};
+  }
+
+  /*
+   * Składa dokument z trzech wersji. `base` undefined znaczy, że nie wiadomo, od czego obie strony zaczęły
+   * (pierwsze połączenie), a null, że przy ostatniej synchronizacji tego dokumentu nie było.
+   */
+  function merge(rules, base, mine, theirs, phone) {
+    const differences = [], known = base !== undefined;
+    const pick = (at, my, their) => {
+      differences.push({pole: at, moje: my, tamte: their});
+      return phone ? my : their;
+    };
+    // Dwa identyczne dokumenty to ten sam zapis, a nie dwa kliknięcia. Te różniłby czas zmiany.
+    if (same(mine, theirs)) return {data: mine, differences};
+    if (known && same(mine, base)) return {data: theirs, differences};
+    if (known && same(theirs, base)) return {data: mine, differences};
+    if (rules.wins?.(mine) || rules.wins?.(theirs)) {
+      const [data, lost] = rules.wins(mine) ? [mine, theirs] : [theirs, mine];
+      // Zmiana zrobiona w tym czasie po drugiej stronie czeka na liście. `telefon` to tu zawsze obowiązująca wersja.
+      if (lost) differences.push({pole: [], moje: phone ? data : lost, tamte: phone ? lost : data});
+      return {data, differences};
+    }
+    if (mine === null || theirs === null) return {data: mine ?? theirs, differences};
+    if (rules.whole) return {data: pick([], mine, theirs), differences};
+    const merged = mergeFields(rules, known ? base ?? {} : undefined, mine, theirs, []);
+    const data = rules.fix ? rules.fix(merged) : merged;
+    // Dokument połączony z dwóch zmian to nowy zapis. Bez własnego czasu dwa różne kliknięcia, dołączone
+    // na dwóch urządzeniach do tej samej trzeciej zmiany, wyglądałyby jak jedno.
+    const now = new Date().toISOString();
+    if (now > data.zmieniono && !same(data, mine) && !same(data, theirs)) data.zmieniono = now;
+    return {data, differences};
+
+    function mergeFields({fields = {}}, before, my, their, at) {
+      const result = {};
+      for (const name of new Set([...Object.keys(my), ...Object.keys(their)])) {
+        const rule = fields[name] || value();
+        const field = source => source[name] === undefined ? rule.empty : source[name];
+        result[name] = mergeField(rule, before && field(before), field(my), field(their), [...at, name]);
+      }
+      return result;
+    }
+    function mergeField(rule, b, m, t, at) {
+      const known = b !== undefined;
+      const items = part => Array.isArray(part) ? part : [];
+      if (known && same(m, b)) return t;
+      if (known && same(t, b)) return m;
+      if (rule.kind === 'counter') {
+        const [was, my, their] = [b, m, t].map(n => Number.isFinite(n) ? n : 0);
+        if (!known) return Math.max(my, their);
+        // Starsze dane mogą przekraczać dzisiejszy limit. Łączenie ich nie obcina.
+        return Math.max(rule.min, Math.min(their + my - was, Math.max(rule.max, was, my, their)));
+      }
+      if (rule.kind === 'set') {
+        const [was, my, their] = [b, m, t].map(part => new Set(items(part)));
+        return [...new Set([...their, ...my])].filter(entry => !was.has(entry) || (my.has(entry) && their.has(entry))).sort();
+      }
+      if (rule.kind === 'amounts') {
+        // Porcje mogą się powtarzać, więc liczy się, ile razy każda wystąpiła.
+        const count = (part, entry) => items(part).filter(other => other === entry).length;
+        const all = [...items(t), ...items(m)];
+        const left = new Map(all.map(entry => [entry, known ? count(t, entry) + count(m, entry) - count(b, entry) :
+          Math.max(count(t, entry), count(m, entry))]));
+        return all.filter(entry => {
+          left.set(entry, left.get(entry) - 1);
+          return left.get(entry) >= 0;
+        });
+      }
+      if (rule.kind === 'latest') return m === null || t > m ? t : m;
+      if (rule.kind === 'list') {
+        const [was, my, their] = [b, m, t].map(part => indexItems(rule, part));
+        const result = [];
+        for (const id of new Set(phone ? [...my.keys(), ...their.keys()] : [...their.keys(), ...my.keys()])) {
+          const old = was.get(id), first = my.get(id), second = their.get(id);
+          if (first && second) result.push(rule.fix(mergeFields(rule, old, first, second, [...at, id])));
+          // Usunięte po jednej stronie znika, chyba że druga zdążyła je w tym czasie zmienić.
+          else if (!old || !same(first || second, old)) result.push(first || second);
+        }
+        return result;
+      }
+      if (same(m, t)) return m;
+      // Wartość domyślna ustępuje wpisanej.
+      if (!known && same(m, rule.empty)) return t;
+      if (!known && same(t, rule.empty)) return m;
+      return pick(at, m, t);
+    }
+  }
+
+  /*
+   * Silnik wymiany.
+   * link() -> {adres, haslo} albo null; read() -> zapisane dokumenty albo null, gdy nie da się ich teraz odczytać;
+   * write({ścieżka: dokument albo null}) zapisuje od razu i rzuca wyjątek, gdy się nie uda;
+   * run(zadanie) pozwala aplikacji najpierw dokończyć własne zapisy; onChange() - zmienił się stan albo różnice.
+   * Aplikacja trzyma dane w localStorage pod kluczem `<name>:dane` i tworzy silnik dopiero po ich wczytaniu.
+   */
+  function create({name, phone, link, read, write, run = task => task(), onChange = () => {}, host = window}) {
+    const storageKey = `${name}:sync`, schemat = 1, rules = schemas[name];
+    const newId = () => [...host.crypto.getRandomValues(new Uint8Array(12))].map(n => n.toString(16).padStart(2, '0')).join('');
+    const blank = () => ({urzadzenie: newId(), epoka: null, wersja: 0, baza: {}, paczka: null, roznice: [], odmowa: false,
+      kiedy: null, telefon: null});
+    let state = blank(), stored = null;
+    let dirty = true, problem = '', waiting = false, shown = '', outdated = new Set();
+    let running = null, again = false, timer, request = null, hiddenAt = 0;
+    const visible = () => host.document?.visibilityState !== 'hidden';
+    // Aplikacja mogła już narysować „Zapisuję...”, więc po wymianie odświeży się nawet wtedy, gdy stan wróci do poprzedniego.
+    function markDirty() {
+      dirty = true;
+      shown = '';
+    }
+
+    // Inna karta mogła w międzyczasie zsynchronizować tę samą pamięć.
+    function load() {
+      const raw = host.localStorage.getItem(storageKey);
+      if (raw === stored) return;
+      let saved = null;
+      try { saved = JSON.parse(raw); } catch { /* Uszkodzony stan: łączymy się jak pierwszy raz, bez utraty danych. */ }
+      state = isObject(saved) && isObject(saved.baza) && Array.isArray(saved.roznice) ? {...blank(), ...saved} : blank();
+      stored = raw;
+      markDirty();
+    }
+    function save(next) {
+      const raw = JSON.stringify(next);
+      host.localStorage.setItem(storageKey, raw);
+      stored = raw;
+      state = next;
+    }
+    function documents() {
+      const docs = read();
+      if (!docs) throw Object.assign(new Error('Nie można odczytać danych'), {problem: 'pamiec'});
+      return copy(docs);
+    }
+
+    function collect() {
+      load();
+      if (dirty && state.epoka && !state.paczka) {
+        const docs = documents(), zmiany = [];
+        for (const sciezka of new Set([...Object.keys(state.baza), ...Object.keys(docs)])) {
+          const [wersja, before] = state.baza[sciezka] || [0, null];
+          const dane = docs[sciezka] ?? null;
+          if (!same(dane, before)) zmiany.push({sciezka, wersja, dane});
+        }
+        // Paczkę zapisujemy przed wysłaniem. Bez odpowiedzi pójdzie jeszcze raz pod tym samym numerem.
+        if (zmiany.length) save({...state, paczka: {id: newId(), zmiany}});
+        else dirty = false;
+      }
+      return {schemat, urzadzenie: state.urzadzenie, rola: phone ? 'telefon' : 'komputer', epoka: state.epoka,
+        od: state.wersja, paczka: state.paczka};
+    }
+
+    // Zwraca true, gdy trzeba sprawdzić, czy zostało coś do wysłania.
+    function apply(answer, sent) {
+      load();
+      if (state.epoka !== sent.epoka || state.wersja !== sent.od) return true;
+      const first = answer.odNowa || sent.epoka === null, before = state;
+      // Główna baza jest w telefonie, więc komputer nie zakłada wspólnych danych, tylko na nie czeka.
+      waiting = !phone && first && !answer.telefon;
+      state = {...state, kiedy: new Date().toISOString(), ...(!waiting && {telefon: answer.telefon})};
+      if (waiting || (!first && !sent.paczka && !answer.dokumenty.length)) return false;
+
+      const next = {...state, epoka: answer.epoka, wersja: answer.wersja, baza: first ? {} : {...state.baza}, paczka: null};
+      for (const {sciezka, dane} of !first && sent.paczka ? sent.paczka.zmiany : []) {
+        if (Object.hasOwn(answer.przyjete, sciezka)) next.baza[sciezka] = [answer.przyjete[sciezka], dane];
+      }
+      // Usługa straciła dane i zaczęła od nowa. Telefon wysłał swoje, więc tam, gdzie na pewno znał naszą bazę,
+      // jest ona dalej wspólnym początkiem. Bez tego wróciłoby to, co w tym czasie cofnął albo usunął.
+      const known = first && !phone && before.telefon?.urzadzenie === answer.telefon?.urzadzenie ? before.telefon?.ma : undefined;
+      const common = sciezka => {
+        if (!first) return next.baza[sciezka]?.[1] ?? null;
+        const [version, dane] = before.baza[sciezka] || [];
+        return version <= known ? dane : undefined;
+      };
+      const docs = documents(), changes = {}, undo = {}, fresh = [];
+      for (const {sciezka, wersja, dane} of answer.dokumenty) {
+        const mine = docs[sciezka] ?? null;
+        const {data, differences} = merge(rules(sciezka), common(sciezka), mine, dane, phone);
+        next.baza[sciezka] = [wersja, dane];
+        if (!same(data, mine)) {
+          changes[sciezka] = data;
+          undo[sciezka] = mine;
+        }
+        for (const {pole, moje, tamte} of differences) {
+          fresh.push({id: newId(), sciezka, pole, telefon: phone ? moje : tamte, komputer: phone ? tamte : moje});
+        }
+      }
+      next.roznice = [...open().flatMap(entry => {
+        const {sciezka, pole, telefon, komputer} = entry;
+        // Drugiej wersji sejfu ani schowanego wpisu nie da się odtworzyć, więc żadna nie zastępuje poprzedniej.
+        if (!pole.length) return [entry];
+        if (fresh.some(other => other.sciezka === sciezka && same(other.pole, pole))) return [];
+        if (!Object.hasOwn(changes, sciezka)) return [entry];
+        const current = disputed(sciezka, changes[sciezka], pole);
+        if (current !== undefined && same(current, telefon)) return [entry];
+        // Komputer zmienia tę wartość świadomie. Telefon nie widział drugiej wersji, więc sprawa zostaje otwarta.
+        return phone || current === undefined || same(current, komputer) ? [] : [{...entry, telefon: current}];
+      }), ...fresh];
+      const changed = Object.keys(changes).length > 0;
+      // Dane i baza muszą zmienić się razem. Inaczej następna synchronizacja policzyłaby coś dwa razy.
+      try {
+        // Aplikacja dostaje kopie. Gdyby zmieniała obiekty z bazy, jej zmiany nie różniłyby się od bazy i nikt by ich nie wysłał.
+        if (changed) write(copy(changes));
+        save(next);
+      } catch (cause) {
+        // Cofamy także wtedy, gdy zawiódł sam zapis: mógł się udać, a wyjątek przyszedł dopiero z rysowania ekranu.
+        try { if (changed) write(copy(undo)); } catch { /* Nie ma czego cofać. */ }
+        throw cause;
+      }
+      markDirty();
+      return true;
+    }
+
+    async function post({adres, haslo}, body) {
+      const text = JSON.stringify(body), controller = new AbortController();
+      const mine = request = {controller, start: Date.now()};
+      const limit = time => host.setTimeout(() => controller.abort(), time);
+      let timeout = limit(text.length > 100000 ? 60000 : 8000);
+      try {
+        const token = btoa(String.fromCharCode(...new TextEncoder().encode(haslo)))
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const response = await host.fetch(`${adres}/sync/${name}`, {
+          method: 'POST', headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'}, body: text,
+          cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal,
+          // Zmiana zrobiona tuż przed wyjściem ma dojść, mimo że aplikacja już zasypia. Limit przeglądarki to 64 KB.
+          ...(!visible() && text.length < 30000 && {keepalive: true})
+        });
+        if (!response.ok) throw Object.assign(new Error('Usługa odmówiła'), {status: response.status});
+        // Mac odpowiada, a pierwsze pobranie wszystkich danych na wolnym łączu może trochę potrwać.
+        host.clearTimeout(timeout);
+        timeout = limit(60000);
+        const answer = await response.json();
+        if (!isObject(answer) || typeof answer.epoka !== 'string' || !Number.isInteger(answer.wersja) || !isObject(answer.przyjete) ||
+            !Array.isArray(answer.dokumenty) || !answer.dokumenty.every(doc => typeof doc?.sciezka === 'string' &&
+              Number.isInteger(doc.wersja) && (doc.dane === null || isObject(doc.dane)))) {
+          throw Object.assign(new Error('Niezrozumiała odpowiedź'), {status: 500});
+        }
+        return answer;
+      } finally {
+        host.clearTimeout(timeout);
+        if (request === mine) request = null;
+      }
+    }
+
+    async function exchange(lock) {
+      const connection = link();
+      // Tę samą pamięć synchronizuje właśnie inna karta.
+      if (lock === null || !connection) return;
+      for (let round = 0, confirm = false; round < 8; round++) {
+        const body = await run(collect);
+        if (round && !body.paczka && !confirm) break;
+        const answer = await post(connection, body);
+        if (!same(connection, link())) return;
+        if (!await run(() => apply(answer, body))) break;
+        // Komputer ruszy dopiero, gdy usługa wie, że telefon ma już jej odpowiedź.
+        confirm = body.epoka !== answer.epoka;
+      }
+      problem = '';
+    }
+    async function work() {
+      try {
+        load();
+        if (!link() || state.odmowa) return;
+        const locks = host.navigator?.locks;
+        await (locks ? locks.request(storageKey, {ifAvailable: true}, exchange) : exchange());
+      } catch (cause) {
+        problem = cause.problem || {401: 'haslo', 409: 'stara', 429: 'blokada', 503: 'wylaczone'}[cause.status] ||
+          (cause.status ? 'usluga' : cause.name === 'QuotaExceededError' ? 'pamiec' : 'siec');
+        // Złego hasła nie próbujemy w kółko, bo usługa zablokowałaby też drugie urządzenie.
+        if (problem === 'haslo') {
+          try { save({...state, odmowa: true}); } catch { state.odmowa = true; }
+        }
+      }
+    }
+    function now() {
+      if (running) {
+        again = true;
+        return running;
+      }
+      host.clearTimeout(timer);
+      running = work().then(() => {
+        running = null;
+        if (again) {
+          again = false;
+          return now();
+        }
+        schedule();
+        notify();
+      });
+      return running;
+    }
+    function schedule() {
+      host.clearTimeout(timer);
+      if (visible() && link() && !state.odmowa) timer = host.setTimeout(now, waiting ? 3000 : problem ? 15000 : 5000);
+    }
+    function notify() {
+      const {kiedy, ...visible} = status(), next = JSON.stringify([visible, open()]);
+      if (next === shown) return;
+      shown = next;
+      onChange();
+    }
+
+    // Wartość pola, o które chodzi w różnicy. Schowany wpis nie ma żadnej, bo druga wersja zostałaby poza sejfem.
+    const disputed = (sciezka, doc, pole) =>
+      doc && !rules(sciezka).wins?.(doc) ? readField(rules(sciezka), doc, pole) : undefined;
+    /* Różnica jest aktualna, dopóki w polu stoi wartość z telefonu. Cały dokument (sejf, schowany wpis) czeka zawsze. */
+    function open() {
+      const docs = state.roznice.length ? read() : null;
+      const current = ({sciezka, pole, telefon}) => {
+        const found = disputed(sciezka, docs[sciezka], pole);
+        return !pole.length || (found !== undefined && same(found, telefon));
+      };
+      // Bez danych, np. w trakcie zapisu, obowiązuje poprzednia odpowiedź. Inaczej załatwiona różnica mignęłaby na ekranie.
+      if (docs) outdated = new Set(state.roznice.filter(entry => !current(entry)).map(entry => entry.id));
+      return state.roznice.filter(entry => !outdated.has(entry.id));
+    }
+    // Wybór wartości z komputera to zwykła zmiana, więc trafi na drugie urządzenie.
+    async function choose(id, side) {
+      await run(() => {
+        load();
+        const found = state.roznice.find(entry => entry.id === id);
+        if (!found) return;
+        const {sciezka, pole, komputer} = found, doc = documents()[sciezka] ?? null;
+        if (side === 'komputer' && (doc || !pole.length)) write(copy({[sciezka]: writeField(rules(sciezka), doc, pole, komputer)}));
+        save({...state, roznice: state.roznice.filter(entry => entry.id !== id)});
+      });
+      touch();
+      notify();
+    }
+
+    function status() {
+      const place = phone ? 'w telefonie' : 'w tej przeglądarce';
+      const stan = !link() ? 'brak' : state.odmowa ? 'haslo' : problem ? 'blad' : waiting ? 'czeka' : state.epoka ? 'ok' : 'laczy';
+      const time = state.kiedy && new Date(state.kiedy).toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'});
+      const sent = !dirty && !state.paczka;
+      const tekst = {
+        brak: 'Niepołączone z Makiem.', haslo: 'Hasło do Maca jest złe. Wpisz je jeszcze raz.',
+        czeka: 'Czekam na dane z telefonu.', laczy: 'Łączę z Makiem...',
+        ok: phone ? `Zsynchronizowane${time ? ` o ${time}` : ''}.` : !sent ? 'Zapisuję...' :
+          state.telefon?.wersja >= state.wersja ? 'Telefon ma wszystkie zmiany.' : 'Telefon pobierze zmiany, gdy otworzysz na nim aplikację.',
+        blad: {
+          siec: `${phone ? 'Mac' : 'Usługa na Macu'} nie odpowiada. Zmiany czekają ${place} i dołączą same.`,
+          stara: 'Ta wersja aplikacji jest za stara, żeby się synchronizować. Zamknij ją i otwórz ponownie.',
+          wylaczone: 'Połączenie jest wyłączone na Macu.', blokada: 'Mac chwilowo odrzuca połączenia. Spróbuję ponownie.',
+          pamiec: `Brakuje miejsca na dane ${phone ? 'w telefonie' : 'w przeglądarce'}. Zmiany nie przechodzą między urządzeniami.`,
+          usluga: `Usługa na Macu zgłosiła błąd. Zmiany czekają ${place} i dołączą same.`
+        }[problem]
+      }[stan];
+      // `uwaga`: samo nie minie, więc aplikacja pokazuje to od razu. `gotowe`: to urządzenie ma już wspólne dane, choćby teraz
+      // nie było połączenia. `kiedy`: ostatni udany kontakt z Makiem.
+      const uwaga = stan === 'haslo' || (stan === 'blad' && ['pamiec', 'stara'].includes(problem));
+      return {stan, tekst, uwaga, gotowe: state.epoka !== null, kiedy: state.kiedy};
+    }
+
+    function start() {
+      host.document?.addEventListener('visibilitychange', () => {
+        if (!visible()) {
+          hiddenAt = Date.now();
+          host.clearTimeout(timer);
+          if (dirty) now();
+          return;
+        }
+        // Zapytanie sprzed uśpienia aplikacji może wisieć bez końca. Powtórka niczego nie policzy dwa razy.
+        if (request && request.start < hiddenAt) request.controller.abort();
+        now();
+      });
+      for (const event of ['focus', 'pageshow', 'online']) host.addEventListener?.(event, () => now());
+      host.addEventListener?.('storage', event => {
+        if (event.key !== storageKey) markDirty();
+      });
+      return now();
+    }
+    // Aplikacja zapisała coś lokalnie. Krótka zwłoka zbiera serię kliknięć w jedną paczkę.
+    function touch() {
+      markDirty();
+      host.clearTimeout(timer);
+      timer = host.setTimeout(now, visible() ? 400 : 0);
+    }
+    // Nowe hasło albo adres.
+    function relink() {
+      problem = '';
+      waiting = false;
+      try { save({...state, odmowa: false}); } catch { state.odmowa = false; }
+      return now();
+    }
+    try {
+      // Dane aplikacji zniknęły, a stan synchronizacji został. Bez tego ich brak wyglądałby jak usunięcie wszystkiego.
+      if (host.localStorage.getItem(`${name}:dane`) === null) host.localStorage.removeItem(storageKey);
+      load();
+    } catch { problem = 'pamiec'; }
+    return {start, now, touch, relink, status, choose, differences: open};
+  }
+
+  return {same, merge, schemas, create};
+})();
+</script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -287,6 +800,14 @@ p.err{color:#ffb3ab;font-size:15px}
     locked: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
     unlocked: 'M6 11h12v9H6zM8.500 11V7a3.500 3.500 0 0 1 6.700-1.400'
   };
+
+  /* Pod tym adresem aplikację podaje usługa na Macu. W zwykłej przeglądarce komputera nie ma synchronizacji,
+     żeby przypadkowe dane stamtąd nie weszły do telefonu. */
+  const onMac = location.hostname === '127.0.0.1' && location.pathname.startsWith('/cele/');
+  const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  const synced = onMac || phone, here = phone && !onMac ? 'na tym telefonie' : 'w tej przeglądarce';
+  let sync = null;
+  const status = () => sync ? sync.status() : {stan: 'brak', tekst: '', gotowe: false};
 
   /* Daty lokalne */
   const pad = n => String(n).padStart(2, '0');
@@ -322,7 +843,8 @@ p.err{color:#ffb3ab;font-size:15px}
   function clean(g) {
     const isDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
     return {
-      id: String(g.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+      /* Id jest też ścieżką dokumentu w synchronizacji, a ta przyjmuje tylko te znaki */
+      id: String(g.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).replace(/[^\w.~-]/g, '-').slice(0, 100),
       kind: ['cel', 'codzien', 'marzenie', 'musze', 'chce'].includes(g.kind) ? g.kind : 'cel',
       title: String(g.title || '').trim(),
       due: isDay(g.due) ? g.due : null,
@@ -340,7 +862,8 @@ p.err{color:#ffb3ab;font-size:15px}
     const items = data.items.map(clean).filter(g => g.title);
     for (const g of items) { while (seen.has(g.id)) g.id += 'x'; seen.add(g.id); }
     const v = data.vault, sealed = v && ['salt', 'iv', 'data'].every(k => typeof v[k] === 'string');
-    return {items, backup: typeof data.backup === 'string' ? data.backup : null, vault: sealed ? {salt: v.salt, iv: v.iv, data: v.data} : null};
+    const ukryte = Array.isArray(data.ukryte) ? [...new Set(data.ukryte.filter(id => typeof id === 'string'))] : [];
+    return {items, backup: typeof data.backup === 'string' ? data.backup : null, ukryte, vault: sealed ? {salt: v.salt, iv: v.iv, data: v.data} : null};
   }
 
   const KEY = 'cele:dane';
@@ -349,7 +872,10 @@ p.err{color:#ffb3ab;font-size:15px}
 
   /* Sekretne wpisy: w pamięci i w kopii są tylko zaszyfrowane kluczem z PIN-u (vault).
      Odszyfrowane żyją w state.items do zamknięcia kłódki albo wyjścia z aplikacji. */
-  let vault = null, vkey = null, last = '', queue = Promise.resolve();
+  let vault = null, vkey = null, last = '', queue = Promise.resolve(), failed = false;
+  /* ukryte: id wpisów, które były jawne i trafiły do sejfu. Bez nich drugie urządzenie wskrzesiłoby jawną wersję.
+     secrets: treść sekretnych do zapisania, sealed: treść, która jest teraz w vault. */
+  let ukryte = [], secrets = null, sealed = null;
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
   async function keyFrom(pin, salt = b64(crypto.getRandomValues(new Uint8Array(16)))) {
@@ -365,42 +891,184 @@ p.err{color:#ffb3ab;font-size:15px}
     return JSON.parse(new TextDecoder().decode(text)).map(clean);
   }
 
-  /* Zapisy idą po kolei. swap podmienia zaszyfrowaną część przy wczytaniu kopii i kasowaniu sekretnych. */
-  function save(swap) {
-    const k = vkey, hidden = JSON.stringify(state.items.filter(g => g.secret));
-    const body = {v: 1, items: state.items.filter(g => !g.secret), backup: state.backup};
-    queue = queue.then(async () => {
-      vault = swap !== undefined ? swap : k ? await seal(k, hidden) : vault;
-      last = JSON.stringify({...body, vault});
-      if (locked) throw 0;
-      localStorage.setItem(KEY, last);
-      $('#notice').hidden = true;
-    }).catch(() => { $('#notice').hidden = false; });
-    return queue;
+  /* Każdy zapis ma numer (nr) i numer stanu, na którym powstał (po). Dwie karty mogą zapisać w tej samej chwili i wtedy
+     druga nadpisuje pierwszą. Po numerach widać, od którego wspólnego stanu trzeba je połączyć. */
+  const ours = new Map([['', '']]), origin = new Map();
+  const nrOf = raw => raw && JSON.parse(raw).nr || '';
+  const note = (map, key, value) => { map.delete(key); map.set(key, value); if (map.size > 50) map.delete(map.keys().next().value); };
+  function settle(raw) { last = raw; note(ours, nrOf(raw), raw); }
+  function shared(raw) {
+    const {nr = '', po} = JSON.parse(raw);
+    let id = nr;
+    note(origin, nr, po);
+    for (let i = 0; i < 50 && id !== undefined && !ours.has(id); i++) id = origin.get(id);
+    return ours.get(id) ?? last;
+  }
+
+  /* Cały stan idzie jednym zapisem. Zmienne zmieniają się dopiero po nim, więc nieudany niczego nie psuje. */
+  function store(change) {
+    const next = {items: state.items, backup: state.backup, ukryte, vault, ...change};
+    const raw = JSON.stringify({v: 1, nr: crypto.randomUUID().slice(0, 13), po: nrOf(last), items: next.items.filter(g => !g.secret), backup: next.backup, ukryte: next.ukryte, vault: next.vault});
+    if (locked) throw new Error('nieczytelne dane');
+    localStorage.setItem(KEY, raw);
+    settle(raw); vault = next.vault; ukryte = next.ukryte; failed = false;
+    $('#notice').hidden = true;
+  }
+  /* Zapisy idą po kolei, a stan liczą dopiero w swojej chwili. Sekretne trzeba wziąć od razu, bo kłódka może je zaraz
+     usunąć z pamięci. Sejf szyfrujemy od nowa tylko po zmianie treści, inaczej każdy zapis wyglądałby na jego zmianę. */
+  function save() {
+    if (vkey) secrets = {key: vkey, text: JSON.stringify(state.items.filter(g => g.secret))};
+    return queue = queue.then(async () => {
+      let want, next;
+      do {
+        want = secrets;
+        next = want && want.text !== sealed ? await seal(want.key, want.text) : null;
+      } while (want !== secrets);
+      catchUp();
+      const open = new Set(state.items.filter(g => !g.secret).map(g => g.id)), was = new Set(stored().items.map(g => g.id));
+      const hidden = want ? JSON.parse(want.text).map(g => g.id).filter(id => was.has(id)) : [];
+      store({ukryte: [...new Set([...ukryte, ...hidden])].filter(id => !open.has(id)), ...(next && {vault: next})});
+      if (next) sealed = want.text;
+      if (!vkey) secrets = sealed = null;
+      sync?.touch();
+      return true;
+    }).catch(() => { failed = true; $('#notice').hidden = false; return false; });
   }
   function load() {
     let raw = null;
     try { raw = localStorage.getItem(KEY); } catch { $('#notice').hidden = false; }
     if (raw === null) return;
-    try { adopt(parseState(raw)); last = raw; } catch {
-      /* Nieczytelnych danych nie nadpisujemy, zostają pod osobnym kluczem */
-      try { localStorage.setItem(`${KEY}:nieczytelne`, raw); } catch { locked = true; }
+    try { adopt(parseState(raw)); settle(raw); } catch {
+      /* Nieczytelne dane zostają pod osobnym kluczem. Bez głównego klucza synchronizacja łączy się jak pierwszy raz
+         i dane wracają z drugiego urządzenia, zamiast zniknąć wszędzie. */
+      try { localStorage.setItem(`${KEY}:nieczytelne`, raw); localStorage.removeItem(KEY); } catch { locked = true; }
       say('Nie udało się odczytać celów. Wczytaj kopię w zakładce Dane.');
     }
   }
-  function adopt(d) { vkey = null; vault = d.vault; state = {items: d.items.filter(g => !g.secret), backup: d.backup}; }
-  function lock() {
-    if (!vkey) return;
-    vkey = null; undo = null;
+  function adopt(d) { vkey = secrets = sealed = null; vault = d.vault; ukryte = d.ukryte; state = {items: d.items.filter(g => !g.secret), backup: d.backup}; }
+
+  /* Synchronizacja (moduł Sync wyżej): stan aplikacji jako dokumenty wpisy/<id> i sejf */
+  let parsed = {raw: '', data: {items: [], ukryte: [], vault: null}};
+  const stored = () => (parsed.raw === last ? parsed : parsed = {raw: last, data: parseState(last)}).data;
+  const docs = d => ({
+    ...Object.fromEntries(d.ukryte.map(id => [`wpisy/${id}`, {secret: true}])),
+    ...Object.fromEntries(d.items.filter(g => !g.secret).map(g => [`wpisy/${g.id}`, g])),
+    ...(d.vault && {sejf: d.vault})
+  });
+  const read = () => failed || locked ? null : docs(stored());
+  const write = changes => take(changes, store);
+  async function run(task) {
+    if (failed) save();
+    for (let seen; seen !== queue || catchUp() && save();) { seen = queue; await seen; }
+    return task();
+  }
+  /* Zmiany z drugiego urządzenia albo z innej karty. put utrwala nowy stan, zanim zmieni się pamięć. */
+  function take(changes, put) {
+    const plain = new Map(state.items.filter(g => !g.secret).map(g => [g.id, g])), known = new Set(plain.keys()), hidden = new Set(ukryte);
+    const old = vault, paths = Object.keys(changes).filter(path => path !== 'sejf');
+    for (const path of paths) {
+      const id = path.slice(6), doc = changes[path];
+      if (doc && doc.secret !== true) { plain.set(id, clean({...doc, id})); hidden.delete(id); }
+      else { plain.delete(id); doc ? hidden.add(id) : hidden.delete(id); }
+    }
+    const items = [...state.items.flatMap(g => g.secret ? g : plain.get(g.id) || []), ...[...plain.values()].filter(g => !known.has(g.id))];
+    const v = changes.sejf;
+    put({items, ukryte: [...hidden], vault: 'sejf' in changes ? v && {salt: v.salt, iv: v.iv, data: v.data} : vault});
+    state.items = items;
+    if (vkey && (vault !== old || items.some(g => g.secret && plain.has(g.id)))) {
+      lock(true);
+      say('Sekretne zmieniły się na drugim urządzeniu. Odsłoń je jeszcze raz.');
+    }
+    arrived(paths.map(path => path.slice(6)));
+  }
+  /* Inna karta zapisała nowszy stan. Łączymy go z naszym, bo tu mogą czekać niezapisane zmiany.
+     Zwraca true, gdy tamten zapis nadpisał nasz i połączony stan trzeba zapisać. */
+  function catchUp() {
+    const raw = localStorage.getItem(KEY);
+    if (raw === null || raw === last) return false;
+    let next;
+    try { next = parseState(raw); } catch { localStorage.setItem(`${KEY}:nieczytelne`, raw); return false; }
+    const from = shared(raw), lost = from !== last, base = lost ? from ? parseState(from) : {items: [], ukryte: [], vault: null} : stored();
+    const sides = [docs(base), docs({items: state.items, ukryte, vault}), docs(next)], changes = {};
+    for (const path of new Set(sides.flatMap(side => Object.keys(side)))) {
+      if (path === 'sejf') continue;
+      const [was, mine, theirs] = sides.map(side => side[path] ?? null), {data} = Sync.merge(Sync.schemas.cele(path), was, mine, theirs, true);
+      if (!Sync.same(data, mine)) changes[path] = data;
+    }
+    if (!(secrets && secrets.text !== sealed) && !Sync.same(next.vault, base.vault) && !Sync.same(next.vault, vault)) changes.sejf = next.vault;
+    take(changes, now => { settle(raw); vault = now.vault; ukryte = now.ukryte; state.backup = next.backup; });
+    return lost;
+  }
+  /* Rysujemy osobno, po całej wymianie: błąd rysowania nie może jej przerwać w połowie */
+  const news = new Set();
+  let drawing = false, pressed = 0;
+  /* Przycisk podmieniony między wciśnięciem a puszczeniem zgubiłby kliknięcie, więc zmiana z drugiego urządzenia chwilę czeka. */
+  const calm = draw => Date.now() < pressed ? setTimeout(calm, 100, draw) : draw();
+  function arrived(ids) {
+    for (const id of ids) news.add(id);
+    if (!drawing) { drawing = true; queueMicrotask(() => calm(showNews)); }
+  }
+  function showNews() {
+    const ids = new Set(news);
+    news.clear(); drawing = false;
+    if (tab === 'data') paintData(); else render();
+    if (open?.mode === 'pin' && !vault !== !!$('#pin2')) { const typed = $('#pin').value; sheet.innerHTML = pinForm(); $('#pin').value = typed; $('#pin').focus(); }
+    if (open?.mode !== 'detail' || !ids.has(open.id)) return;
+    const g = find(open.id);
+    if (g) return shop(g) ? show(g.id) : refresh();
+    sheet.close();
+    say(ukryte.includes(open.id) ? 'Ten wpis jest teraz w sekretnych.' : 'Ten wpis usunięto na drugim urządzeniu.');
+  }
+
+  /* here: zamykamy tylko sejf, a właściciel nadal korzysta z aplikacji, więc nie zabieramy mu tekstu z formularza.
+     Ten tekst (kept) i wpis schowany w tym czasie na drugim urządzeniu znikają z ekranu dopiero po wyjściu z aplikacji. */
+  let kept = false;
+  function lock(here) {
+    const hid = id => !!id && ukryte.includes(id) && !find(id);
+    if (!vkey && (here || !kept && !hid(open?.id) && !ideas?.list.some(i => hid(i.id)))) return;
+    kept = !!here;
+    if (secrets?.text === sealed) secrets = null;
+    vkey = sealed = undo = null;
     state.items = state.items.filter(g => !g.secret);
     try { toast.hidePopover(); } catch {}
     /* Propozycje, które dotyczą sekretnych, znikają razem z nimi */
-    if (ideas?.list.some(i => i.item?.secret || i.secret)) { ideas = null; keep(''); if (open?.mode === 'ideas') sheet.close(); }
-    if (open && (open.id && !find(open.id) || $('#secret')?.checked)) sheet.close();
+    if (!here && ideas?.list.some(i => i.item?.secret || i.secret || hid(i.id))) { ideas = null; keep(''); if (open?.mode === 'ideas') sheet.close(); }
+    if (open && (open.id && !find(open.id) && (!here || open.mode === 'detail') || !here && $('#secret')?.checked)) sheet.close();
     if (!sheet.open) sheet.innerHTML = '';
     render();
   }
   const find = id => state.items.find(g => g.id === id);
+
+  /* Łączenie wpisu z trzech wersji. Bez wins, bo tu obie strony mogą być sekretne. */
+  const RULESET = {...Sync.schemas.cele('wpisy/x'), wins: undefined};
+  const alike = (a, b) => Sync.same({...a, id: '', secret: false}, {...b, id: '', secret: false});
+  const twin = g => clean({...g, id: ''});
+  /* Sekretny wpis, którego id jest już na widoku. Inna treść zostaje osobnym sekretnym wpisem, bo łączenie pól by ją pokazało. */
+  const apart = g => { const seen = state.items.find(x => x.id === g.id && !x.secret); return !seen ? [g] : alike(seen, g) ? [] : [twin(g)]; };
+  /* Zmiana z możliwością cofnięcia. Cofnięcie odwraca tylko ją, a nie to, co w międzyczasie przyszło z drugiego urządzenia. */
+  function act(change) {
+    const before = structuredClone(state.items);
+    change();
+    const after = structuredClone(state.items);
+    return () => { revert(before, after); commit(); };
+  }
+  function revert(before, after) {
+    for (const id of new Set([...before, ...after].map(g => g.id))) {
+      const [was, did] = [before, after].map(list => list.find(g => g.id === id) ?? null), now = find(id) ?? null;
+      if (Sync.same(was, did)) continue;
+      /* Drugie urządzenie usunęło go albo schowało. Cofnięcie nie wystawia go z powrotem na widok. */
+      if (!now && (did || !was.secret && ukryte.includes(id))) continue;
+      /* Usunięty tutaj wrócił ze zmianą z drugiego urządzenia, więc nie ma czego cofać */
+      if (now && !did) continue;
+      const {data} = Sync.merge(RULESET, did, now, was, false);
+      if (now) state.items.splice(state.items.indexOf(now), 1, ...(data ? [clean(data)] : []));
+      else if (data) {
+        let at = before.findIndex(g => g.id === id) - 1;
+        while (at >= 0 && !find(before[at].id)) at--;
+        state.items.splice(at < 0 ? 0 : state.items.indexOf(find(before[at].id)) + 1, 0, clean(data));
+      }
+    }
+  }
 
   /* Chwyt: nieregularny kształt liczony z id, więc każdy cel ma swój */
   function blob(seedText, scale, dx = 0, dy = 0, sharp = false) {
@@ -467,23 +1135,30 @@ p.err{color:#ffb3ab;font-size:15px}
       return `C${px} ${m} ${x} ${m} ${x} ${y}`;
     }).join(''));
   }
-  /* Połączenie z Claude Code na Macu właściciela. Adres i hasło zostają w telefonie, poza kopią. */
-  const MAC = 'cele:most';
-  const bridge = () => { try { const m = JSON.parse(localStorage.getItem(MAC)); return m?.adres && m.haslo ? m : null; } catch { return null; } };
+  /* Połączenie z Makiem właściciela: synchronizacja i Claude Code. Adres i hasło zostają na urządzeniu, poza kopią.
+     Na komputerze adres jest zawsze ten sam, a hasło może już być z Nawyków, bo to ta sama usługa. */
+  const MAC = 'cele:most', SISTER = 'nawyki:most';
+  const secretOf = name => { try { const m = JSON.parse(localStorage.getItem(name)); return m?.haslo && (onMac || m.adres) ? {adres: onMac ? location.origin : m.adres, haslo: m.haslo} : null; } catch { return null; } };
+  const bridge = () => secretOf(MAC) || (onMac ? secretOf(SISTER) : null);
+  /* Odrzuconego hasła nie próbujemy drugi raz, bo po 5 błędach Mac blokuje na 10 minut */
+  const linked = () => status().stan === 'haslo' ? null : bridge();
   let macOk = null, macTyped = '';
-  const macState = () => !bridge() ? ['', 'Niepołączone'] : macOk === null ? ['', 'Sprawdzam'] : macOk ? ['on', 'Połączone'] : ['bad', 'Brak połączenia'];
+  const macState = () => !linked() ? ['', 'Niepołączone'] : macOk === null ? ['', 'Sprawdzam'] : macOk ? ['on', 'Połączone'] : ['bad', 'Brak połączenia'];
   const macPanel = () => {
-    const m = bridge(), [look, name] = macState();
-    return `<form class="block" id="macForm" novalidate><div class="line"><h3>Claude na Macu</h3><span class="state ${look}" id="macState" role="status">${name}</span></div><p>${m ? `Propozycje przychodzą od razu do aplikacji, gdy Mac nie śpi. Adres: ${esc(m.adres)}` : 'Połącz się, żeby propozycje przychodziły od razu do aplikacji. Bez tego skopiujesz polecenie do aplikacji Claude ręcznie.'}</p>
-      ${m ? '' : `<label class="field">Adres<input id="macUrl" type="url" inputmode="url" placeholder="https://" value="${esc(macTyped)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="field">Hasło<input id="macPass" type="password" autocomplete="off"></label>`}
-      <p class="err" id="macErr" role="alert" hidden></p><button class="go">${m ? 'Sprawdź połączenie' : 'Zapisz i sprawdź'}</button>${m ? '<button type="button" class="ghost" id="macOff">Rozłącz</button>' : ''}</form>`;
+    const m = linked(), [look, name] = macState(), {stan, tekst} = status();
+    const text = !synced ? [m ? `Propozycje przychodzą od razu do aplikacji, gdy Mac nie śpi. Adres: ${m.adres}` : 'Połącz się, żeby propozycje przychodziły od razu do aplikacji. Bez tego skopiujesz polecenie do aplikacji Claude ręcznie.']
+      : !m ? ['Te same cele na komputerze i propozycje od Claude od razu w aplikacji. Bez tego skopiujesz polecenie do aplikacji Claude ręcznie.']
+      : [onMac ? 'Przy sprzecznych zmianach zostaje wersja z telefonu, a drugą pokażę do wyboru.' : 'Na komputerze otwórz http://127.0.0.1:7697/cele/ i wpisz to samo hasło.'];
+    return `<form class="block" id="macForm" novalidate><div class="line"><h3>Połączenie z Makiem</h3><span class="state ${look}" id="macState" role="status">${name}</span></div>${m && synced ? `<p id="syncText">${esc(tekst)}</p>` : ''}${text.map(t => `<p>${esc(t)}</p>`).join('')}
+      ${m ? '' : `${onMac ? '' : `<label class="field">Adres<input id="macUrl" type="url" inputmode="url" placeholder="https://" value="${esc(macTyped || bridge()?.adres || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}<label class="field">Hasło<input id="macPass" type="password" autocomplete="off"></label>`}
+      <p class="err" id="macErr" role="alert"${stan === 'haslo' ? `>${esc(tekst)}` : ' hidden>'}</p><button class="go">${m ? 'Sprawdź połączenie' : 'Zapisz i sprawdź'}</button>${m ? '<button type="button" class="ghost" id="macOff">Rozłącz</button>' : ''}</form>`;
   };
   /* Zwraca błąd do pokazania albo null */
-  async function checkMac() {
+  async function checkMac(m) {
     const paint = ok => { macOk = ok; const el = $('#macState'); if (el) { const [look, name] = macState(); el.className = `state ${look}`; el.textContent = name; } };
     const c = new AbortController(), stop = setTimeout(() => c.abort(), 10000);
     paint(null);
-    try { await mac('/zdrowie', null, c.signal); paint(true); return null; } catch (e) { paint(false); return e; } finally { clearTimeout(stop); }
+    try { await mac('/zdrowie', null, c.signal, m); paint(true); return null; } catch (e) { paint(false); return e; } finally { clearTimeout(stop); }
   }
   let gotOpen = false;
   const shopRow = g => `<li><input type="checkbox" data-buy="${esc(g.id)}" aria-label="Kupione: ${esc(g.title)}"><button class="item" data-open="${esc(g.id)}"><span>${esc(g.title)}${mark(g)}</span>${icon(I.next, 18)}</button></li>`;
@@ -517,12 +1192,48 @@ p.err{color:#ffb3ab;font-size:15px}
     return `<div class="page col"><h2>Zrobione</h2>${list.length ? `<ul class="donelist">${list.map(g => `<li>${hold(g, 56)}<div><strong>${esc(g.title)}${mark(g)}</strong><small>${long(g.done, true)}</small></div><button data-back="${esc(g.id)}">Przywróć</button></li>`).join('')}</ul>`
       : `<p>Tu trafi każdy cel, który odhaczysz, razem z datą.${next ? ` Najbliższy termin: ${esc(next.title)}, ${long(next.due, true)}.` : ''}</p>`}</div>`;
   }
+  const putIn = () => state.items.length || vault ? '<button class="big calm" id="append">Dopisz do obecnych</button><button id="restore">Zastąp wszystko tą kopią</button>' : '<button id="restore">Wczytaj</button>';
+  const keepText = () => {
+    const both = synced && bridge() && status().gotowe;
+    return `${!both ? 'Wszystko zapisuje się tylko na tym telefonie. Kopia przyda się przy jego zmianie albo po usunięciu aplikacji.' : onMac ? 'Główna kopia jest w telefonie, druga na tym Macu, razem z kopiami z 30 dni.' : 'Cele są w telefonie i na Twoim Macu, który trzyma też kopie z 30 dni. Własna kopia przyda się, gdy nie masz go pod ręką.'} ${state.backup ? `Ostatnia kopia: ${long(state.backup, true)}.` : 'Nie masz jeszcze żadnej kopii.'} Sekretne są w niej zaszyfrowane PIN-em.`;
+  };
   const dataPage = () => `<div class="page col"><h2>Dane</h2>${macPanel()}
-    <section class="block"><h3>Wczytaj listę albo kopię</h3><textarea id="paste" aria-label="Skopiowany tekst" placeholder="Wklej tu skopiowany tekst" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="err" id="pasteErr" role="alert" hidden></p>${state.items.length || vault ? '<button class="big calm" id="append">Dopisz do obecnych</button><button id="restore">Zastąp wszystko tą kopią</button>' : '<button id="restore">Wczytaj</button>'}<label class="field">Albo wybierz plik<input type="file" id="file" accept=".json,application/json,text/plain"></label>${(state.items.length || vault) && previous() ? '<button class="ghost" id="swap">Wróć do stanu sprzed ostatniego zastąpienia</button>' : ''}</section>
-    <section class="block"><h3>Zrób kopię</h3><p>Wszystko zapisuje się tylko na tym telefonie. Kopia przyda się przy jego zmianie albo po usunięciu aplikacji. ${state.backup ? `Ostatnia kopia: ${long(state.backup, true)}.` : 'Nie masz jeszcze żadnej kopii.'} Sekretne są w niej zaszyfrowane PIN-em.</p><button class="big calm" id="copy"${state.items.length || vault ? '' : ' disabled'}>Skopiuj wszystko</button><button id="download"${state.items.length || vault ? '' : ' disabled'}>Zapisz jako plik</button><textarea id="raw" readonly aria-label="Kopia do ręcznego skopiowania" hidden></textarea></section></div>`;
+    <section class="block"><h3>Wczytaj listę albo kopię</h3><textarea id="paste" aria-label="Skopiowany tekst" placeholder="Wklej tu skopiowany tekst" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="err" id="pasteErr" role="alert" hidden></p><div class="acts" id="putIn">${putIn()}</div><label class="field">Albo wybierz plik<input type="file" id="file" accept=".json,application/json,text/plain"></label>${(state.items.length || vault) && previous() ? '<button class="ghost" id="swap">Wróć do stanu sprzed ostatniego zastąpienia</button>' : ''}</section>
+    <section class="block"><h3>Zrób kopię</h3><p id="keepText">${keepText()}</p><button class="big calm" id="copy"${state.items.length || vault ? '' : ' disabled'}>Skopiuj wszystko</button><button id="download"${state.items.length || vault ? '' : ' disabled'}>Zapisz jako plik</button><textarea id="raw" readonly aria-label="Kopia do ręcznego skopiowania" hidden></textarea></section></div>`;
+  /* Na tym ekranie ktoś mógł wkleić tekst albo wpisać hasło, więc po synchronizacji odświeżamy tylko to, co od niej zależy */
+  function paintData() {
+    const form = $('#macForm');
+    if (!form) return;
+    if (!linked() !== !!$('#macPass')) { form.outerHTML = macPanel(); }
+    else if ($('#syncText')) $('#syncText').textContent = status().tekst;
+    $('#keepText').textContent = keepText();
+    if (!!$('#append') !== !!(state.items.length || vault)) $('#putIn').innerHTML = putIn();
+    $('#copy').disabled = $('#download').disabled = !(state.items.length || vault);
+  }
+
+  /* Rysuje od nowa wszystko poza polem, w którym ktoś pisze. Fokus, kursor, klawiatura i niezapisany tekst zostają. */
+  const nameOf = el => el.id ? `#${CSS.escape(el.id)}` : el.form?.dataset.quick ? `[data-quick=${el.form.dataset.quick}] input` : Object.entries(el.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
+  function redraw(box, html) {
+    const next = box.cloneNode(false), el = document.activeElement, name = el !== box && box.contains(el) && nameOf(el);
+    next.innerHTML = html;
+    for (const i of box.querySelectorAll('#step,#paste,.quick input')) { const to = next.querySelector(nameOf(i)); if (to) to.value = i.value; }
+    /* Kroki mają w przyciskach numery, a lista mogła się przesunąć, więc szukamy tego samego kroku po treści */
+    const part = name && ['step', 'drop'].find(k => el.dataset[k]), row = part && el.closest('li').textContent;
+    const same = !name ? null : part ? [...next.querySelectorAll(`[data-${part}]`)].find(x => x.closest('li').textContent === row) : next.querySelector(name);
+    if (!same || !el.matches('textarea,input:not([type=checkbox],[type=file])')) {
+      box.replaceChildren(...next.childNodes);
+      return same?.focus({preventScroll: true});
+    }
+    for (let from = box, to = next; from !== el;) {
+      const kid = [...from.children].find(c => c.contains(el)), mate = [...to.children].find(c => c.contains(same)), all = [...to.childNodes], at = all.indexOf(mate);
+      for (const n of [...from.childNodes]) if (n !== kid) n.remove();
+      kid.before(...all.slice(0, at)); kid.after(...all.slice(at + 1));
+      from = kid; to = mate;
+    }
+  }
 
   function render() {
-    const y = view.scrollTop, typed = [...view.querySelectorAll('.quick input')].filter(i => i.value).map(i => [i.form.dataset.quick, i.value]);
+    const y = view.scrollTop;
     $('#ask').innerHTML = `${icon(I.talk, 18)}Claude`;
     const now = new Date();
     $('#today').textContent = now.toLocaleDateString('pl-PL', {weekday: 'long', day: 'numeric', month: 'long'});
@@ -532,12 +1243,159 @@ p.err{color:#ffb3ab;font-size:15px}
     const changed = view.dataset.tab !== tab;
     view.dataset.tab = tab;
     view.className = tab === 'wall' ? 'up' : '';
-    view.innerHTML = tab === 'wall' ? wall() : tab === 'shop' ? shopPage() : tab === 'done' ? donePage() : dataPage();
+    const html = tab === 'wall' ? wall() : tab === 'shop' ? shopPage() : tab === 'done' ? donePage() : dataPage();
+    if (changed) view.innerHTML = html; else redraw(view, html);
     view.scrollTop = changed ? 0 : y;
-    for (const [kind, text] of typed) { const i = view.querySelector(`[data-quick=${kind}] input`); if (i) i.value = text; }
     $('#tabs').innerHTML = [['wall', 'Ściana'], ['shop', 'Zakupy'], ['done', 'Zrobione'], ['data', 'Dane']].map(([id, name]) =>
       `<button data-tab="${id}"${id === tab ? ' aria-current="page"' : ''}>${icon(I[id])}${name}</button>`).join('') + `<button class="add" data-new>${icon(I.add)}Dodaj</button>`;
     route();
+    paintSync();
+  }
+
+  /* Dwie wersje tej samej rzeczy. Obowiązuje ta z telefonu, dopóki właściciel nie wybierze drugiej. */
+  const splits = () => sync ? sync.differences().filter(d => !d.pole.length || state.items.some(g => !g.secret && d.sciezka === `wpisy/${g.id}`)) : [];
+  let picking = false;
+  function paintSync() {
+    const s = status();
+    if (onMac && !entered) return sync && gate();
+    const link = $('#link'), list = splits();
+    link.hidden = !(onMac || s.uwaga); link.textContent = s.tekst;
+    $('#diff').hidden = !list.length;
+    $('#diffText').textContent = `Telefon i komputer mają dwie wersje ${list.length === 1 ? 'jednej' : list.length} rzeczy.`;
+    if (tab === 'data') paintData();
+    if (picking || !sheet.open) return;
+    if (open?.mode === 'diff') { if (list.length) redraw(sheet, diffPage()); else { sheet.close(); say('Nie ma już nic do wyboru.'); } }
+  }
+  const FIELDS = {title: 'Nazwa', kind: 'Rodzaj', due: 'Termin', target: 'Liczba do osiągnięcia', unit: 'Jednostka', now: 'Ile jest dziś', why: 'Po co mi to', done: 'Zrobione'};
+  const fieldName = ([name, step]) => name === 'steps' ? `Krok „${step.replace(/\u0001/g, '')}”` : FIELDS[name] || name;
+  function fieldValue([name], v) {
+    if (name === 'steps') return v ? 'zrobiony' : 'niezrobiony';
+    if (v === null || v === undefined || v === '') return ['title', 'unit', 'why'].includes(name) ? 'puste' : 'brak';
+    return name === 'kind' ? KINDS[v] : name === 'due' || name === 'done' ? long(v, true) : typeof v === 'number' ? num(v) : String(v);
+  }
+  const lostPart = d => `<section class="sec"><h3>Wpis w sekretnych</h3><p>Na jednym urządzeniu trafił do sekretnych, a na drugim w tym czasie coś w nim zmieniono. Sekretny został bez tej zmiany.</p>
+      <button type="button" class="big calm" data-apart="${d.id}">Pokaż zmianę w osobnym wpisie</button><button type="button" class="ghost" data-pick="${d.id}" data-side="telefon">Odrzuć zmianę</button></section>`;
+  function diffPage() {
+    const pick = (d, side, name, on) => `<button type="button" data-pick="${d.id}" data-side="${side}" aria-pressed="${on}"><small>${name}</small><span>${esc(fieldValue(d.pole, d[side]))}</span></button>`;
+    return `${bar('')}<div class="body"><div class="sec"><h2>Dwie różne wersje</h2><p>To samo zmieniło się w telefonie i na komputerze, zanim się połączyły.${splits().some(d => d.pole.length || d.sciezka === 'sejf') ? ' Na razie obowiązuje wersja z telefonu.' : ''}</p></div>
+      ${splits().map(d => !d.pole.length && d.sciezka !== 'sejf' ? lostPart(d) : !d.pole.length ? `<section class="sec"><h3>Sekretne</h3><p>Sekretne zmieniły się w obu miejscach. Połączę je po wpisaniu PIN-u, nic nie zginie.</p><button type="button" class="big calm" data-join="${d.id}">Połącz sekretne</button></section>`
+        : `<section class="sec"><h3>${esc(find(d.sciezka.slice(6)).title)}</h3><h4>${esc(fieldName(d.pole))}</h4><div class="pick">${pick(d, 'telefon', 'W telefonie', true)}${pick(d, 'komputer', 'Na komputerze', false)}</div></section>`).join('')}</div>`;
+  }
+  async function choose(id, side, extra) {
+    if (picking) return;
+    picking = true;
+    for (const b of sheet.querySelectorAll('[data-pick],[data-apart],[data-join],[data-drop-other]')) b.disabled = true;
+    let ok = true;
+    if (extra) {
+      state.items.push(extra);
+      ok = await commit();
+      if (!ok) state.items = state.items.filter(g => g.id !== extra.id);
+    }
+    try { if (ok) await sync.choose(id, side); } catch { ok = false; }
+    paintSync();
+    picking = false;
+    const list = splits();
+    if (['diff', 'join', 'leave'].includes(open?.mode)) {
+      if (list.length) open.mode === 'diff' ? redraw(sheet, diffPage()) : show(null, 'diff'); else sheet.close();
+      if (list.length) sheet.focus();
+    }
+    if (!ok) say(`Nie udało się zapisać ${here}. Obie wersje czekają dalej.`);
+    else if (!list.length) say('Zapisane.');
+  }
+  /* Sejf z komputera ma osobny PIN tylko wtedy, gdy sekretne powstały osobno w obu miejscach */
+  const joinPage = () => `<form id="joinForm" novalidate>${bar('<button class="go">Połącz</button>')}<div class="body">
+      <div class="sec"><h2>Połącz sekretne</h2><p>Zostaną wpisy z telefonu i z komputera. Gdy jeden zmienił się w obu miejscach, zobaczysz obie wersje.</p></div>
+      ${pinField('pin', open.two ? 'PIN z telefonu' : 'PIN')}${open.two ? `${pinField('pin2', 'PIN z komputera')}<p class="hint">Na komputerze był inny PIN. Po połączeniu obowiązuje PIN z telefonu.</p>` : ''}<p class="err" id="pinErr" role="alert" hidden></p>
+      <button type="button" class="ghost" data-leave>Zostaw tylko wersję z telefonu</button></div></form>`;
+  const leavePage = () => `${bar('')}<div class="body"><div class="sec"><h2>Zostawić tylko wersję z telefonu?</h2><p>Sekretne z komputera znikną. Tego nie da się cofnąć.</p></div>
+      <div class="acts"><button class="big" data-drop-other>Zostaw tylko wersję z telefonu</button><button data-join="${open.diff}">Wróć do łączenia</button></div></div>`;
+  function joined(mine, other) {
+    const all = [...mine];
+    for (const g of other.flatMap(apart)) {
+      if (all.some(m => alike(m, g))) continue;
+      const at = all.findIndex(m => m.id === g.id);
+      if (at < 0) { all.push(g); continue; }
+      const {data, differences} = Sync.merge(RULESET, undefined, all[at], g, true);
+      if (differences.length) all.push(twin(g)); else all[at] = clean(data);
+    }
+    return all;
+  }
+  async function joinSubmit(button) {
+    const id = open.diff, pin = $('#pin').value.trim(), other = $('#pin2')?.value.trim();
+    const fail = (text, field = '#pin') => { button.disabled = false; const p = $('#pinErr'); if (!p) return; p.textContent = text; p.hidden = false; $(field).select(); $(field).focus(); };
+    button.disabled = true;
+    let k, items, old, done;
+    do {
+      const split = await run(() => splits().find(d => d.id === id)).catch(() => null);
+      if (failed || locked) return fail(`Nie udało się zapisać ${here}. Nic nie zginęło, spróbuj jeszcze raz.`);
+      if (open?.mode !== 'join') return;
+      if (!split) return sheet.close();
+      old = vault; done = false;
+      const from = split.komputer;
+      try { k = await keyFrom(pin, (old || from).salt); items = old ? await unseal(k, old) : []; } catch { if (vault === old) return fail('PIN się nie zgadza.'); continue; }
+      let theirs;
+      try { theirs = await unseal(from.salt === k.salt ? k : await keyFrom(other ?? pin, from.salt), from); } catch {
+        if (open?.mode !== 'join') return;
+        if (other !== undefined) return fail('PIN z komputera się nie zgadza.', '#pin2');
+        open.two = true; sheet.innerHTML = joinPage(); $('#pin').value = pin; $('#pin2').focus();
+        return;
+      }
+      items = joined(items.flatMap(apart), theirs);
+      const next = await seal(k, JSON.stringify(items));
+      try { done = await run(() => vault === old && open?.mode === 'join' ? (store({vault: next}), true) : open?.mode !== 'join'); } catch { return fail(`Nie udało się zapisać ${here}. Nic nie zginęło, spróbuj jeszcze raz.`); }
+    } while (!done);
+    if (open?.mode !== 'join') return;
+    /* Zapis się udał, więc druga wersja nie jest już potrzebna. Po wyjściu z aplikacji sekretne zostają schowane. */
+    if (!document.hidden) { vkey = k; sealed = JSON.stringify(items); secrets = null; state.items = [...state.items.filter(g => !g.secret), ...items]; render(); }
+    await choose(id, 'telefon');
+  }
+
+  /* Ekran połączenia na komputerze. Aplikacja otwiera się dopiero ze wspólnymi danymi z telefonu. */
+  let entered = false, asking = false, refused = false;
+  function gate() {
+    const s = status(), form = !linked(), wait = s.stan === 'czeka';
+    if (s.stan === 'haslo' && !asking) return retry(true);
+    if (!form && s.gotowe) { entered = true; refused = false; $('#connect').hidden = true; $('#app').hidden = false; return render(); }
+    $('#app').hidden = true; $('#connect').hidden = false;
+    const shown = !$('#connectForm').hidden;
+    $('#connect h1').textContent = wait ? 'Otwórz Cele na telefonie' : 'Połącz Cele z telefonem';
+    $('#connectText').textContent = form ? 'Wpisz hasło do Maca, to samo co w telefonie.' : wait ? 'Twoje cele są w telefonie. Gdy się połączy, pojawią się tutaj same.' : s.tekst;
+    $('#connectForm').hidden = !form; $('#connectMore').hidden = !wait;
+    if (form && refused) { refused = false; $('#connectErr').textContent = WRONG; $('#connectErr').hidden = false; }
+    if (form && !shown) $('#connectPass').focus();
+  }
+  /* Hasło odrzucone: znika stąd i z Nawyków. Gdy Nawyki mają już inne, próbujemy raz tamtego. */
+  async function retry(known) {
+    asking = true;
+    for (let m = bridge(); m; m = bridge()) {
+      const e = known ? {status: 401} : await checkMac(m);
+      known = false;
+      if (!e) { sync.relink(); break; }
+      if (e.status !== 401) break;
+      refused = true;
+      for (const name of [MAC, SISTER]) if (secretOf(name)?.haslo === m.haslo) localStorage.removeItem(name);
+    }
+    gate();
+  }
+  const WRONG = 'Hasło jest inne niż na Macu. Wpisz je jeszcze raz.';
+  async function connect(button) {
+    const pass = $('#connectPass'), err = $('#connectErr');
+    err.hidden = true; button.disabled = true;
+    const text = pass.value ? await linkMac({adres: location.origin, haslo: pass.value}) : 'Wpisz hasło ustawione na Macu.';
+    button.disabled = false;
+    if (!text) { pass.value = ''; asking = false; return gate(); }
+    err.textContent = text; err.hidden = false; pass.focus(); pass.select();
+  }
+  /* Zapisuje połączenie i zwraca tekst błędu albo nic. Złe hasło nigdy nie trafia do pamięci ani do synchronizacji. */
+  async function linkMac(m) {
+    const e = await checkMac(m);
+    if (e?.status === 401) return WRONG;
+    /* Mac może teraz spać. Telefon zapamięta połączenie i ponowi samo, chyba że zastąpiłoby to wcześniejsze. */
+    if (!e || !onMac && !bridge()) {
+      try { localStorage.setItem(MAC, JSON.stringify(m)); } catch { return 'Nie udało się zapisać połączenia.'; }
+      if (e) sync.now(); else sync.relink();
+    }
+    return e ? macError(e) : '';
   }
 
   /* Arkusz celu */
@@ -578,17 +1436,25 @@ p.err{color:#ffb3ab;font-size:15px}
       ${vault ? '<button type="button" class="ghost" data-forgot>Nie pamiętam PIN-u</button>' : ''}</div></form>`;
   const forgotPin = () => `${bar('')}<div class="body"><div class="sec"><h2>Usunąć wszystko, co sekretne?</h2><p>Bez PIN-u nie da się tego odczytać. Pozostałe cele i zakupy zostaną, a Ty ustawisz nowy PIN.</p></div>
       <div class="acts"><button class="big" data-wipe>Usuń sekretne</button><button data-pin>Wróć do wpisania PIN-u</button></div></div>`;
-  async function pinSubmit(button) {
-    const fail = text => { button.disabled = false; $('#pinErr').textContent = text; $('#pinErr').hidden = false; $('#pin').select(); $('#pin').focus(); };
-    const pin = $('#pin').value.trim(), old = vault;
-    if (!old && pin.length < 4) return fail('PIN musi mieć co najmniej 4 znaki.');
-    if (!old && pin !== $('#pin2').value.trim()) return fail('PIN-y się różnią. Wpisz dwa razy ten sam.');
-    button.disabled = true;
-    let k, items = [];
-    try { k = await keyFrom(pin, old?.salt); if (old) items = await unseal(k, old); } catch { if ($('#pinErr')) fail('PIN się nie zgadza.'); return; }
-    /* Arkusz zamknięty albo pamięć podmieniona w czasie liczenia klucza */
-    if (open?.mode !== 'pin' || vault !== old || document.hidden) return;
-    vkey = k; state.items.push(...items);
+  async function pinSubmit() {
+    const button = () => sheet.querySelector('.go');
+    const fail = text => { button().disabled = false; $('#pinErr').textContent = text; $('#pinErr').hidden = false; $('#pin').select(); $('#pin').focus(); };
+    const pin = $('#pin').value.trim();
+    if (!vault && pin.length < 4) return fail('PIN musi mieć co najmniej 4 znaki.');
+    if (!vault && pin !== $('#pin2').value.trim()) return fail('PIN-y się różnią. Wpisz dwa razy ten sam.');
+    button().disabled = true;
+    let k, items, old;
+    /* Sejf mógł się zmienić w czasie liczenia klucza. Wtedy próbujemy jeszcze raz z nowym. */
+    do {
+      old = vault; items = [];
+      try { k = await keyFrom(pin, old?.salt); if (old) items = await unseal(k, old); } catch { if (vault === old) { if ($('#pinErr')) fail('PIN się nie zgadza.'); return; } }
+    } while (vault !== old && open?.mode === 'pin');
+    if (open?.mode !== 'pin' || vkey) return;
+    if (document.hidden) { button().disabled = false; return; }
+    vkey = k; sealed = old ? JSON.stringify(items) : null;
+    /* Zmiana, której nie udało się zapisać przed zamknięciem kłódki */
+    if (secrets) items = JSON.parse(secrets.text);
+    state.items.push(...items.flatMap(apart));
     const next = after; after = null;
     if (next) return next();
     commit(); sheet.close(); say(old ? 'Sekretne widoczne.' : 'PIN ustawiony.');
@@ -627,7 +1493,7 @@ Pola:
 - W zmien wypełnij tylko to, co się zmienia. Reszta to null albo pusta lista.
 - pominiete: fragmenty z treścią, których nie da się zamienić na żadną akcję, słowami osoby. Trafia tu też zakup albo sukces, którego nie ma na liście ("kupiłem parasol"). Nie wpisuj tu nastroju ani wypełniaczy.`;
   const SHAPE = '{"propozycje":[{"akcja":"dodaj|zmien|zrobione|usun","wpis":null,"rodzaj":"cel|codzien|marzenie|musze|chce","tytul":null,"termin":null,"liczba":null,"jednostka":null,"jest":null,"nowe_kroki":[],"zrobione_kroki":[],"sekretne":null}],"pominiete":[]}';
-  let said = '', ideas = null, call = null;
+  let said = '', ideas = null, call = null, asked = null;
   /* Tekst czeka 7 dni albo do zapisania propozycji. Tekst o sekretnych nie trafia do pamięci telefonu. */
   const DRAFT = 'cele:szkic';
   function keep(text = said) {
@@ -636,14 +1502,15 @@ Pola:
   }
   function draft() { try { const d = JSON.parse(localStorage.getItem(DRAFT)); daysTo(d.day) > -7 ? said = String(d.text) : localStorage.removeItem(DRAFT); } catch {} }
   const same = (a, b) => a.kind === b.kind && a.title.toLowerCase() === b.title.toLowerCase();
-  const question = () => ({
+  /* Numery kroków w odpowiedzi dotyczą listy z chwili pytania, dlatego ją pamiętamy */
+  const question = () => asked = {
     tekst: said, dzis: today(), dzienTygodnia: new Date().toLocaleDateString('pl-PL', {weekday: 'long'}),
     /* Sekretne nie wychodzą z telefonu, nawet przy otwartej kłódce */
     wpisy: state.items.filter(g => !g.done && !g.secret).map(g => ({
       id: g.id, rodzaj: g.kind, tytul: g.title, ...(g.due && {termin: g.due}), ...(g.target && {liczba: g.target, jednostka: g.unit, jest: g.now}),
       ...(g.steps.length && {kroki: g.steps.map((s, i) => ({nr: i + 1, tekst: s.t, zrobiony: s.done}))})
     }))
-  });
+  };
   const promptText = () => { const q = question(); return `${RULES}\n\nOdpowiedz samym JSON-em w bloku kodu, dokładnie w tym kształcie:\n${SHAPE}\n\nDziś jest ${q.dzis}, ${q.dzienTygodnia}.\n\nWpisy:\n${JSON.stringify(q.wpisy)}\n\nWypowiedź:\n${q.tekst}`; };
 
   const describe = item => ({shop: shop(item), title: item.title, lines: [KINDS[item.kind], ...(item.due ? [when(item.due, true)] : []), ...(item.target ? [`liczba: ${item.now ? `${num(item.now)} z ` : ''}${num(item.target)} ${item.unit}`.trim()] : []), ...(item.steps.length ? [`kroki: ${item.steps.map(s => s.t).join('; ')}`] : []), ...(item.secret ? ['sekretne'] : []), ...(state.items.some(g => !g.done && same(g, item)) ? ['masz już taki wpis'] : [])]});
@@ -691,9 +1558,10 @@ Pola:
         if (cel && target && (target !== g.target || unit !== g.unit)) { to.target = target; to.unit = unit; lines.push(`liczba: ${g.target ? num(g.target) : 'brak'} → ${num(target)} ${unit}`.trim()); }
         if (cel && now !== null && now !== g.now && (target || g.target)) { to.now = now; lines.push(`jest dziś: ${num(now)} ${unit}`.trim()); }
         if (typeof p.sekretne === 'boolean' && p.sekretne !== g.secret) { to.secret = p.sekretne; lines.push(p.sekretne ? 'ukryj jako sekretne' : 'przestań ukrywać'); }
-        idea.tick = [...new Set(arr(p.zrobione_kroki))].map(n => n - 1).filter(n => g.steps[n] && !g.steps[n].done);
+        const list = asked ? asked.wpisy.find(w => w.id === g.id)?.kroki?.map(s => s.tekst) || [] : g.steps.map(s => s.t);
+        idea.tick = [...new Set(arr(p.zrobione_kroki))].map(n => list[n - 1]).filter(t => g.steps.some(s => s.t === t && !s.done));
         idea.more = shop(g) ? [] : steps;
-        for (const n of idea.tick) lines.push(`krok zrobiony: ${g.steps[n].t}`);
+        for (const t of idea.tick) lines.push(`krok zrobiony: ${t}`);
         for (const t of idea.more) lines.push(`nowy krok: ${t}`);
         if (!lines.length) continue;
         idea.to = to; idea.lines = lines;
@@ -707,20 +1575,20 @@ Pola:
     const chosen = ideas.list.filter(i => i.on);
     if (!chosen.length) return;
     const put = () => {
-      const before = structuredClone(state.items), text = said;
+      const text = said;
       let n = 0;
-      for (const i of chosen) {
+      const back = act(() => { for (const i of chosen) {
         if (i.act === 'dodaj') { state.items.push(i.item); n++; continue; }
         const at = state.items.findIndex(g => g.id === i.id), g = state.items[at];
         if (!g) continue;
         n++;
         if (i.act === 'usun') state.items.splice(at, 1);
         else if (i.act === 'zrobione') { if (g.kind === 'codzien') g.log = [...new Set([...g.log, today()])]; else g.done = today(); }
-        else state.items[at] = clean({...g, ...i.to, steps: [...g.steps.map((s, k) => i.tick.includes(k) ? {...s, done: true} : s), ...i.more.map(t => ({t, done: false}))]});
-      }
+        else state.items[at] = clean({...g, ...i.to, steps: [...g.steps.map(s => i.tick.includes(s.t) ? {...s, done: true} : s), ...i.more.map(t => ({t, done: false}))]});
+      } });
       tab = chosen.every(i => i.shop) ? 'shop' : chosen.some(i => i.shop) && tab === 'shop' ? 'shop' : 'wall';
       ideas = null; keep(''); commit(); sheet.close();
-      say(`Zapisane zmiany: ${n}.`, () => { state.items = before; keep(text); commit(); });
+      say(`Zapisane zmiany: ${n}.`, () => { keep(text); back(); });
     };
     chosen.some(i => i.item?.secret || i.to?.secret) ? askPin(put) : put();
   }
@@ -759,13 +1627,14 @@ Pola:
     try { ideas = readIdeas(raw); } catch { if (open?.mode === 'wait') show(null, 'ask'); return askFail('Nie rozumiem tej odpowiedzi. Potrzebny jest cały JSON od Claude.'); }
     show(null, 'ideas');
   }
-  async function mac(path, body, signal) {
-    const m = bridge(), token = btoa(String.fromCharCode(...new TextEncoder().encode(m.haslo))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function mac(path, body, signal, m = linked()) {
+    if (!m) throw Object.assign(new Error('mac'), {status: 401});
+    const token = btoa(String.fromCharCode(...new TextEncoder().encode(m.haslo))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const res = await fetch(m.adres + path, {method: body ? 'POST' : 'GET', cache: 'no-store', signal, headers: {Authorization: `Bearer ${token}`, ...(body && {'Content-Type': 'application/json'})}, ...(body && {body: JSON.stringify(body)})});
     if (!res.ok) throw Object.assign(new Error('mac'), {status: res.status, code: (await res.json().catch(() => null))?.blad});
     return res.json();
   }
-  const macError = e => e.code === 'claude_limit' ? 'Skończył się limit Claude. Spróbuj później.' : e.code === 'claude_logowanie' ? 'Claude na Macu wymaga ponownego zalogowania.' : ({401: 'Hasło do Maca jest złe. Rozłącz i wpisz je jeszcze raz w zakładce Dane.', 404: 'Usługa na Macu nie obsługuje jeszcze Celów.', 413: 'Tekst jest za długi. Podziel go na dwie części.', 429: 'Claude jest zajęty. Spróbuj za chwilę.', 502: 'Claude nie odpowiedział poprawnie. Spróbuj jeszcze raz.', 503: 'Połączenie z Claude jest wyłączone na Macu.', 504: 'Claude nie zdążył odpowiedzieć. Spróbuj jeszcze raz albo skróć tekst.'})[e.status] || 'Mac nie odpowiada. Może śpi albo Tailscale jest wyłączony.';
+  const macError = e => e.code === 'claude_limit' ? 'Skończył się limit Claude. Spróbuj później.' : e.code === 'claude_logowanie' ? 'Claude na Macu wymaga ponownego zalogowania.' : e.code === 'blokada' ? 'Mac nie przyjmuje połączeń po kilku złych hasłach. Spróbuj za 10 minut.' : ({401: 'Hasło do Maca jest złe. Wpisz je jeszcze raz w zakładce Dane.', 404: 'Usługa na Macu nie obsługuje jeszcze Celów.', 413: 'Tekst jest za długi. Podziel go na dwie części.', 429: 'Claude jest zajęty. Spróbuj za chwilę.', 502: 'Claude nie odpowiedział poprawnie. Spróbuj jeszcze raz.', 503: 'Połączenie z Claude jest wyłączone na Macu.', 504: 'Claude nie zdążył odpowiedzieć. Spróbuj jeszcze raz albo skróć tekst.'})[e.status] || (onMac ? 'Usługa na Macu nie odpowiada.' : 'Mac nie odpowiada. Może śpi albo Tailscale jest wyłączony.');
   const saidNothing = () => { if (said.trim()) return false; askFail('Najpierw wpisz albo podyktuj, co się zmieniło.'); $('#say').focus(); return true; };
   /* Wklejona gotowa lista albo kopia nie potrzebuje Claude i nie wychodzi z telefonu */
   function pastedList() {
@@ -797,25 +1666,32 @@ Pola:
   }
   async function macSave(button) {
     const fail = text => { const p = $('#macErr'); if (p) { p.textContent = text; p.hidden = false; } };
-    if (!bridge()) {
-      let url;
-      try { url = new URL($('#macUrl').value.trim()); } catch { return fail('Wpisz cały adres, zaczyna się od https://'); }
-      const local = ['localhost', '127.0.0.1'].includes(url.hostname);
-      if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) return fail('Adres musi zaczynać się od https://');
+    if ($('#macPass')) {
       const haslo = $('#macPass').value;
+      let url;
+      if (!onMac) {
+        try { url = new URL($('#macUrl').value.trim()); } catch { return fail('Wpisz cały adres, zaczyna się od https://'); }
+        const local = ['localhost', '127.0.0.1'].includes(url.hostname);
+        if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) return fail('Adres musi zaczynać się od https://');
+        macTyped = url.href;
+      }
       if (!haslo) return fail('Wpisz hasło ustawione na Macu.');
-      macTyped = url.href;
-      try { localStorage.setItem(MAC, JSON.stringify({adres: (url.origin + url.pathname).replace(/\/+$/, ''), haslo})); } catch { return fail('Nie udało się zapisać połączenia.'); }
+      button.disabled = true;
+      const text = await linkMac({adres: onMac ? location.origin : (url.origin + url.pathname).replace(/\/+$/, ''), haslo});
+      if (tab === 'data') paintData();
+      if (!text) return say('Połączenie z Makiem działa.');
+      button.disabled = false; fail(text);
+      return text === WRONG && $('#macPass')?.focus();
     }
     button.disabled = true;
-    const e = await checkMac();
-    /* Złe hasło: adres zostaje w polu, wpisujesz tylko hasło */
-    const wrong = e?.status === 401;
-    if (wrong) localStorage.removeItem(MAC);
-    if (tab === 'data') render();
-    if (!e) return say('Połączenie z Claude działa.');
-    fail(wrong ? 'Hasło jest inne niż na Macu. Wpisz je jeszcze raz.' : macError(e));
-    if (wrong) $('#macPass')?.focus();
+    /* Najpierw synchronizacja: gdy odrzuci hasło, nie wysyłamy go drugi raz */
+    if (synced) await sync.now();
+    const e = linked() && await checkMac();
+    button.disabled = false;
+    /* Bez synchronizacji nikt inny nie zauważy złego hasła, więc usuwamy je tutaj. Adres zostaje w polu. */
+    if (!synced && e?.status === 401) { macTyped = bridge()?.adres || macTyped; localStorage.removeItem(MAC); }
+    if (tab === 'data') paintData();
+    if (e) fail(!synced && e.status === 401 ? WRONG : macError(e)); else if (linked()) say('Połączenie z Makiem działa.');
   }
 
   function dueFor(pick) {
@@ -828,16 +1704,26 @@ Pola:
   const endYear = () => new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0);
 
   function show(id, mode = 'detail', kind) {
-    open = {id, mode};
+    open = {id, mode, was: id ? structuredClone(find(id)) : null, ...(['join', 'leave'].includes(mode) && {diff: kind})};
     if (mode === 'detail' && shop(find(id))) open.mode = mode = 'form';
-    sheet.innerHTML = mode === 'pin' ? pinForm() : mode === 'forgot' ? forgotPin() : mode === 'ask' ? askPage(kind) : mode === 'wait' ? waitPage() : mode === 'ideas' ? ideasPage() : mode === 'detail' ? detail(find(id)) : form(id && find(id), kind);
+    sheet.innerHTML = mode === 'pin' ? pinForm() : mode === 'forgot' ? forgotPin() : mode === 'diff' ? diffPage() : mode === 'join' ? joinPage() : mode === 'leave' ? leavePage() : mode === 'ask' ? askPage(kind) : mode === 'wait' ? waitPage() : mode === 'ideas' ? ideasPage() : mode === 'detail' ? detail(find(id)) : form(id && find(id), kind);
     if (!sheet.open) sheet.showModal();
-    (mode === 'pin' ? $('#pin') : mode === 'ask' && !said ? $('#say') : sheet).focus();
+    (mode === 'pin' || mode === 'join' ? $('#pin') : mode === 'ask' && !said ? $('#say') : sheet).focus();
     markChips();
     sheet.scrollTop = 0;
   }
-  function refresh() { const y = sheet.scrollTop; sheet.innerHTML = detail(find(open.id)); sheet.scrollTop = y; }
-  const commit = () => { save(); render(); };
+  function refresh() {
+    const y = sheet.scrollTop, g = find(open.id);
+    redraw(sheet, detail(g));
+    /* Pole, w którym ktoś pisze, zostało bez zmian. Gdy wygrała inna wartość, trzeba ją pokazać, bo dalsze pisanie skasowałoby ją po cichu. */
+    const show = (el, value) => { const {selectionStart: from, selectionEnd: to} = el; el.value = value; if (el === document.activeElement) el.setSelectionRange(from, to); };
+    const why = $('#why'), now = $('#now'), n = now && parse(now.value);
+    if (why.value !== g.why) show(why, g.why);
+    if (now && !Number.isNaN(n) && n !== g.now) show(now, g.now === null ? '' : num(g.now));
+    if (now) $('#nowErr').hidden = !Number.isNaN(n);
+    sheet.scrollTop = y;
+  }
+  const commit = () => { const saved = save(); render(); return saved; };
 
   let undo = null, timer;
   function say(text, back) {
@@ -848,21 +1734,34 @@ Pola:
     clearTimeout(timer);
     timer = setTimeout(() => toast.hidePopover(), back ? 6000 : 3500);
   }
-  function withUndo(text, change, back) { change(); commit(); sheet.close(); say(text, () => { back(); commit(); }); }
+  function withUndo(text, change) { const back = act(change); commit(); sheet.close(); say(text, back); }
+
+  /* Zmiana z drugiego urządzenia może przyjść między wciśnięciem a puszczeniem przycisku. Liczy się to, co było widać:
+     krok szukamy po treści, a nie po numerze, a przełącznik ustawia odwrotność tego, co pokazywał. */
+  function stepOf(g, el) {
+    const text = li => li.querySelector('span').textContent, row = el.closest('li'), rows = [...row.parentNode.children];
+    return g.steps.filter(s => s.t === text(row))[rows.slice(0, rows.indexOf(row)).filter(li => text(li) === text(row)).length];
+  }
+  function didToday(g, button) {
+    const t = today();
+    g.log = button.ariaPressed === 'true' ? g.log.filter(x => x !== t) : [...new Set([...g.log, t])];
+    commit();
+  }
 
   document.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (e.target === sheet) return sheet.close();
     if (!b) return;
-    const d = b.dataset, g = open && find(open.id);
+    const d = b.dataset, g = open && find(open.id), id = d.open || d.tick || d.back;
+    if (id && !find(id)) return;
     if ('undo' in d) { toast.hidePopover(); undo?.(); }
     else if (d.open) show(d.open);
-    else if (d.tab || d.goto) { tab = d.tab || d.goto; if (sheet.open) sheet.close(); render(); if (tab === 'data' && bridge()) checkMac(); }
+    else if (d.tab || d.goto) { tab = d.tab || d.goto; if (sheet.open) sheet.close(); render(); if (tab === 'data' && linked()) checkMac(); }
     else if (b.id === 'lock') vkey ? lock() : show(null, 'pin');
     else if ('ask' in d) show(null, ideas ? 'ideas' : 'ask');
     else if (d.tick) {
-      const it = find(d.tick), t = today(); it.log = it.log.includes(t) ? it.log.filter(x => x !== t) : [...it.log, t]; commit();
-      const now = view.querySelector(`[data-tick="${CSS.escape(it.id)}"]`); now?.classList.add('pop'); now?.focus();
+      didToday(find(d.tick), b);
+      const now = view.querySelector(`[data-tick="${CSS.escape(d.tick)}"]`); now?.classList.add('pop'); now?.focus();
     }
     else if (d.start) { const say = $('#say'); say.value = `${say.value.trim() ? `${say.value.trim().replace(/([^.,:;!?])$/, '$1.')} ` : ''}${d.start}`; keep(say.value); $('#askClear').hidden = false; say.focus(); say.setSelectionRange(say.value.length, say.value.length); }
     else if (b.id === 'askGo') askMac();
@@ -876,18 +1775,34 @@ Pola:
     else if (b.id === 'askCopy') copyPrompt();
     else if (b.id === 'askRead') showIdeas($('#reply').value);
     else if (b.id === 'ideasSave') applyIdeas();
-    else if (b.id === 'macOff') { localStorage.removeItem(MAC); macOk = null; render(); say('Rozłączone. Hasło usunięte z telefonu.'); }
+    else if (b.id === 'macOff') {
+      for (const name of onMac ? [MAC, SISTER] : [MAC]) localStorage.removeItem(name);
+      macOk = null;
+      if (onMac) { lock(); entered = asking = false; tab = 'wall'; }
+      render(); say(`Rozłączone. Hasło usunięte z ${phone && !onMac ? 'telefonu' : 'tej przeglądarki'}.`);
+    }
+    else if ('diff' in d) show(null, 'diff');
+    else if (d.pick) choose(d.pick, d.side);
+    else if (d.apart) { const found = splits().find(x => x.id === d.apart); if (found) choose(d.apart, 'telefon', twin(found.komputer)); }
+    else if (d.join) show(null, 'join', d.join);
+    else if ('leave' in d) show(null, 'leave', open.diff);
+    else if ('dropOther' in d) choose(open.diff, 'telefon');
     else if ('pin' in d) show(null, 'pin');
     else if ('forgot' in d) show(null, 'forgot');
-    else if ('wipe' in d) save(null).then(() => show(null, 'pin'));
+    else if ('wipe' in d) {
+      try { store({vault: null}); vkey = secrets = sealed = null; sync?.touch(); } catch { $('#notice').hidden = false; }
+      show(null, 'pin');
+    }
     else if ('new' in d) show(null, 'form', tab === 'shop' ? 'musze' : 'cel');
     else if ('close' in d) sheet.close();
+    /* Formularz mógł zostać otwarty, gdy wpis zniknął na drugim urządzeniu */
+    else if (!g && ['edit', 'promote', 'log', 'drop', 'done', 'del'].some(k => k in d)) { sheet.close(); say('Tego wpisu nie ma już na liście.'); }
     else if ('edit' in d) show(open.id, 'form');
     else if ('promote' in d) show(open.id, 'form', 'cel');
-    else if ('log' in d) { const t = today(); g.log = g.log.includes(t) ? g.log.filter(x => x !== t) : [...g.log, t]; commit(); refresh(); }
-    else if (d.drop) { g.steps.splice(+d.drop, 1); commit(); refresh(); }
-    else if ('done' in d) withUndo(g.kind === 'marzenie' ? 'Spełnione. Jest w Zrobionych.' : 'Top! Jest w Zrobionych.', () => { g.done = today(); }, () => { const now = find(g.id); if (now) now.done = null; });
-    else if ('del' in d) withUndo('Usunięte.', () => { state.items = state.items.filter(x => x !== g); }, () => { if (!find(g.id)) state.items.push(g); });
+    else if ('log' in d) { didToday(g, b); refresh(); }
+    else if (d.drop) { const s = stepOf(g, b); g.steps = g.steps.filter(x => x !== s); commit(); refresh(); }
+    else if ('done' in d) withUndo(g.kind === 'marzenie' ? 'Spełnione. Jest w Zrobionych.' : 'Top! Jest w Zrobionych.', () => { g.done = today(); });
+    else if ('del' in d) withUndo('Usunięte.', () => { state.items = state.items.filter(x => x !== g); });
     else if (d.back) { const it = find(d.back); it.done = null; commit(); say(shop(it) ? 'Wróciło na listę.' : 'Cel wrócił na ścianę.'); }
     else if (d.in) { $('#due').value = dueFor(d.in); markChips(); }
     else if (b.id === 'copy') copyAll();
@@ -920,10 +1835,21 @@ Pola:
   }
   const PREV = `${KEY}:poprzednie`;
   const previous = () => { try { return parseState(localStorage.getItem(PREV)); } catch { return null; } };
+  /* Podmienia wszystkie wpisy jednym zapisem. Id schowanych wpisów zostają, także te sprzed podmiany. */
+  function replace(d) {
+    const items = d.items.filter(g => !g.secret), ids = new Set(items.map(g => g.id)), hidden = [...new Set([...ukryte, ...d.ukryte])].filter(id => !ids.has(id));
+    store({items, backup: d.backup, vault: d.vault, ukryte: hidden});
+    adopt({...d, items, ukryte: hidden});
+    sync?.touch();
+  }
   function swapBack() {
     const old = previous(); if (!old) return;
-    try { localStorage.setItem(PREV, last); } catch { return say('Nie udało się wrócić do poprzedniego stanu.'); }
-    adopt(old); tab = 'wall'; save(old.vault); render(); say(`Wróciły poprzednie wpisy: ${old.items.length}.`);
+    const raw = localStorage.getItem(PREV);
+    try { localStorage.setItem(PREV, last); replace(old); } catch {
+      try { localStorage.setItem(PREV, raw); } catch {}
+      return say('Nie udało się wrócić do poprzedniego stanu.');
+    }
+    tab = 'wall'; render(); say(`Wróciły poprzednie wpisy: ${old.items.length}.`);
   }
   const cut = text => text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
   function restore(text, add, then) {
@@ -934,47 +1860,74 @@ Pola:
     const plain = next.items.filter(g => g.secret);
     if (add) {
       const put = () => {
-        const fresh = next.items.filter(n => !state.items.some(o => o.id === n.id || same(o, n)));
-        state.items.push(...fresh); tab = next.items.some(shop) ? 'shop' : 'wall'; commit(); sheet.close(); then?.();
-        say(`Dopisane: ${fresh.length}.${next.vault ? ' Sekretne z kopii wczytasz tylko przez „Zastąp wszystko”.' : ''}`, fresh.length ? () => { state.items = state.items.filter(g => !fresh.includes(g)); commit(); } : null);
+        const hidden = n => !vkey && ukryte.includes(n.id), skipped = next.items.filter(hidden).length;
+        const fresh = next.items.filter(n => !hidden(n) && !state.items.some(o => o.id === n.id || same(o, n)));
+        const back = act(() => state.items.push(...fresh)); tab = next.items.some(shop) ? 'shop' : 'wall'; commit(); sheet.close(); then?.();
+        say(`Dopisane: ${fresh.length}.${skipped ? ` Pominięte, bo są sekretne: ${skipped}.` : ''}${next.vault ? ' Sekretne z kopii wczytasz tylko przez „Zastąp wszystko”.' : ''}`, fresh.length ? back : null);
       };
       return plain.length ? askPin(put) : put();
     }
     const had = state.items.length || vault;
-    if (had) try { localStorage.setItem(PREV, last); } catch { return say('Brakuje miejsca na telefonie. Nic nie zmieniłem.'); }
-    locked = false; adopt({...next, backup: today()}); tab = 'wall'; render();
-    const done = () => say(`Wczytane: ${next.items.length}.${next.vault ? ' Sekretne odsłoni PIN z tej kopii.' : ''}`, had ? swapBack : null);
-    save(next.vault).then(() => plain.length ? askPin(() => { state.items.push(...plain); commit(); sheet.close(); done(); }) : done());
+    const full = () => say(`Brakuje miejsca ${phone && !onMac ? 'na telefonie' : 'w tej przeglądarce'}. Nic nie zmieniłem.`);
+    if (had) try { localStorage.setItem(PREV, last); } catch { return full(); }
+    const was = locked, before = structuredClone(state.items.filter(g => !g.secret)), {backup} = state, safe = vault, hid = ukryte, count = stored().items.length;
+    locked = false;
+    try { replace({...next, backup: today()}); } catch { locked = was; return full(); }
+    tab = 'wall'; render();
+    const done = () => {
+      const after = structuredClone(state.items.filter(g => !g.secret)), put = vault, marked = ukryte;
+      const back = () => {
+        /* Sekretne zmieniły się w międzyczasie na drugim urządzeniu: zostają, a poprzednie nadal czekają w zakładce Dane */
+        const mine = Sync.same(vault, put);
+        if (mine) try { localStorage.setItem(PREV, last); } catch { return say('Nie udało się wrócić do poprzedniego stanu.'); }
+        lock(true);
+        /* Znaczniki schowanych wracają do stanu sprzed zastąpienia. Schowane w międzyczasie na drugim urządzeniu zostają. */
+        ukryte = [...new Set([...ukryte.filter(id => hid.includes(id) || !marked.includes(id)), ...hid.filter(id => !marked.includes(id))])];
+        revert(before, after); state.backup = backup;
+        if (mine) try { store({vault: safe}); } catch { failed = true; }
+        tab = 'wall'; commit(); say(`Wróciły poprzednie wpisy: ${count}.`);
+      };
+      say(`Wczytane: ${next.items.length}.${next.vault ? ' Sekretne odsłoni PIN z tej kopii.' : ''}`, had ? back : null);
+    };
+    plain.length ? askPin(() => { state.items.push(...plain); commit().then(() => { sheet.close(); done(); }); }) : done();
   }
 
   document.addEventListener('submit', e => {
     e.preventDefault();
     if (e.target.dataset.quick) quickAdd(e.target, [e.target.querySelector('input').value]);
+    else if (e.target.id === 'connectForm') connect(e.target.querySelector('button'));
+    else if (e.target.id === 'joinForm') joinSubmit(e.target.querySelector('.go'));
     else if (e.target.id === 'stepForm') {
-      const t = $('#step').value.trim();
-      if (!t) return $('#step').focus();
-      find(open.id).steps.push({t, done: false}); commit(); refresh(); $('#step').focus();
+      const t = $('#step').value.trim(), g = find(open.id);
+      if (!t || !g) return $('#step').focus();
+      $('#step').value = '';
+      g.steps.push({t, done: false}); commit(); refresh(); $('#step').focus();
     } else if (e.target.id === 'pinForm') pinSubmit(e.target.querySelector('.go'));
     else if (e.target.id === 'macForm') macSave(e.target.querySelector('.go'));
     else {
       const title = $('#title').value.trim();
       if (!title) { $('#titleErr').hidden = false; return $('#title').focus(); }
-      const kind = $('[name=kind]:checked').value, cel = kind === 'cel', old = open.id && find(open.id), target = cel ? parse($('#target').value) : null;
+      const kind = $('[name=kind]:checked').value, cel = kind === 'cel', {id, was} = open, target = cel ? parse($('#target').value) : null;
       if (cel && Number.isNaN(target)) { $('#targetErr').hidden = false; return $('#target').focus(); }
-      const next = clean({...old, title, kind, secret: $('#secret').checked, ...(cel && {due: $('#due').value, target, unit: $('#unit').value.trim()})});
+      const next = clean({...was, title, kind, secret: $('#secret').checked, ...(cel && {due: $('#due').value, target, unit: $('#unit').value.trim()})});
+      /* Na drugim urządzeniu schowali ten wpis w czasie edycji. Poprawka idzie do sekretnych, a nie z powrotem na widok. */
+      if (id && !find(id) && ukryte.includes(id)) next.secret = true;
       const put = () => {
-        if (old) state.items[state.items.indexOf(old)] = next; else state.items.push(next);
+        const now = id && find(id);
+        /* Wpis mógł się zmienić, gdy formularz był otwarty, więc nadpisujemy tylko pola zmienione tutaj */
+        if (now) state.items[state.items.indexOf(now)] = clean(Sync.merge(RULESET, was, next, now, true).data); else state.items.push(next);
         tab = shop(next) ? 'shop' : 'wall'; commit(); sheet.close();
-        if (!old) $(`[data-open="${CSS.escape(next.id)}"]`)?.scrollIntoView({block: 'center'});
-        say(old ? 'Zapisane.' : shop(next) ? 'Jest na liście.' : 'Wisi na ścianie.');
+        if (!id) $(`[data-open="${CSS.escape(next.id)}"]`)?.scrollIntoView({block: 'center'});
+        say(id ? 'Zapisane.' : shop(next) ? 'Jest na liście.' : 'Wisi na ścianie.');
       };
       next.secret ? askPin(put) : put();
     }
   });
   document.addEventListener('change', e => {
-    if (e.target.dataset.buy) {
-      const {id} = find(e.target.dataset.buy), set = day => { const it = find(id); if (it) it.done = day; commit(); };
-      set(today()); say('Kupione.', () => set(null));
+    const bought = find(e.target.dataset.buy);
+    if (bought) {
+      const back = act(() => { bought.done = today(); });
+      commit(); say('Kupione.', back);
     }
     if (e.target.dataset.idea) {
       ideas.list[+e.target.dataset.idea].on = e.target.checked;
@@ -982,7 +1935,8 @@ Pola:
       b.textContent = saveName(n); b.disabled = !n;
       if (all) all.textContent = n ? 'Odznacz wszystkie' : 'Zaznacz wszystkie';
     }
-    if (e.target.dataset.step) { find(open.id).steps[+e.target.dataset.step].done = e.target.checked; commit(); }
+    const step = e.target.dataset.step && find(open.id) && stepOf(find(open.id), e.target);
+    if (step) { step.done = e.target.checked; commit(); }
     if (e.target.id === 'file' && e.target.files[0]) e.target.files[0].text().then(t => { $('#paste').value = t; $('#pasteErr').hidden = true; $('#restore').focus(); });
     if (e.target.id === 'due') markChips();
     if (e.target.name === 'kind' && $('#onlyCel')) $('#onlyCel').hidden = e.target.value !== 'cel';
@@ -1008,26 +1962,38 @@ Pola:
   const sizes = new ResizeObserver(route);
   sizes.observe(view);
   document.fonts?.ready.then(route);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (call) call.left = true; lock(); } else if (!sheet.open && tab !== 'data') render(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (call) call.left = true; for (const p of sheet.querySelectorAll('.pin')) p.value = ''; lock(); } else if (!sheet.open && tab !== 'data') render(); });
 
-  /* Druga otwarta karta zapisała zmiany */
+  addEventListener('pointerdown', () => { pressed = Date.now() + 3000; });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = Date.now() + 100; });
+  /* Druga otwarta karta zapisała zmiany albo się rozłączyła */
   addEventListener('storage', e => {
-    if (e.key !== KEY || !e.newValue) return;
-    lock(); load(); render();
-    if (open?.id && !find(open.id)) sheet.close();
+    if (e.key === KEY && e.newValue) {
+      try { shared(e.newValue); } catch {}
+      if (catchUp()) save();
+    }
+    else if (e.key === MAC || e.key === SISTER) paintSync();
   });
 
-  function start() {
-    $('#install').hidden = true; $('#app').hidden = false;
+  async function start() {
+    $('#install').hidden = true; $('#here').textContent = here;
     navigator.storage?.persist?.().catch(() => {});
-    load(); draft(); render();
+    load(); draft();
+    /* Dopiero po load(), bo moduł sprawdza, czy dane tego urządzenia istnieją */
+    sync = Sync.create({name: 'cele', phone: !onMac, link: () => synced ? bridge() : null, read, write, run, onChange: () => calm(paintSync)});
+    if (!onMac) { $('#app').hidden = false; render(); sync.start(); return; }
+    /* Hasło odrzucone kiedyś wcześniej mogło już być poprawione w Nawykach */
+    if (status().stan === 'haslo') { sync.start(); return retry(); }
+    const first = sync.start();
+    if (bridge() && status().gotowe) await Promise.race([first, new Promise(done => setTimeout(done, 1000))]);
+    if (!entered) gate();
   }
   navigator.serviceWorker?.register('./sw.js', {scope: './'}).catch(e => console.warn('Tryb offline niedostępny.', e));
   let browser = false;
   try { browser = sessionStorage.getItem('cele:przegladarka') === '1'; } catch {}
-  if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || browser) start();
+  if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || browser || onMac) start();
   else {
-    $('#install').hidden = false;
+    $('#install').hidden = false; $('#onComputer').hidden = phone;
     $('#browser').addEventListener('click', () => { try { sessionStorage.setItem('cele:przegladarka', '1'); } catch {} start(); });
   }
 }
