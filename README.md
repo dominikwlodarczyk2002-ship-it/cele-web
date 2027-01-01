@@ -1,6 +1,8 @@
 # Cele i marzenia
 
-Aplikacja webowa na iPhone'a do zapisywania celów i marzeń. Cele wiszą jak chwyty na ścianie wspinaczkowej: rzeczy codzienne na dole, cele z terminem wyżej, marzenia na górze. Rzeczy codzienne odhacza się na ścianie, a cele z krokami albo kwotą mają pasek postępu. Zakładka Zakupy ma dwie listy: „Muszę kupić” i „Chciałbym kupić”. Dopisuje się na nich od razu, także wklejając kilka linii naraz.
+Aplikacja webowa na iPhone'a do zapisywania celów i marzeń. Cele wiszą jak chwyty na ścianie wspinaczkowej: rzeczy codzienne na dole, cele z terminem wyżej, potem plany, a marzenia na górze. Pasek pod nagłówkiem pokazuje całą ścianę albo tylko cele, plany, marzenia lub rzeczy codzienne. Rzeczy codzienne odhacza się na ścianie, a cele z krokami albo kwotą mają pasek postępu. Zakładka Zakupy ma dwie listy: „Muszę kupić” i „Chciałbym kupić”. Dopisuje się na nich od razu, także wklejając kilka linii naraz.
+
+Plany to rzeczy do zrobienia kiedyś, bez postępu i kroków. Wystarczy nazwa wpisana w widoku „Plany”, a w środku można dodać planowaną datę, opis i dowolnie wiele komentarzy. „Zamień na cel” przenosi plan do celów razem z komentarzami.
 
 Zakładka Nauka zbiera to, czego chcesz się nauczyć, w dwóch listach: „Chcę się nauczyć” i „Kiedyś”. Wpis otwiera się stuknięciem i ma kroki, pasek postępu oraz „Po co mi to”. „Zaczynam się uczyć” przenosi go z „Kiedyś” na pierwszą listę, a „Umiem to” do Zrobionych.
 
@@ -21,14 +23,14 @@ Prywatna usługa na Macu właściciela (repo `nawyki-most`) łączy telefon z pr
 - **Bez połączenia** oba urządzenia działają normalnie, a zmiany dołączają później.
 - **Sprzeczne zmiany:** różne pola, kroki i odhaczenia łączą się same. Gdy to samo pole dostało w obu miejscach różne wartości, obowiązuje telefon, a pasek pod nagłówkiem pozwala wybrać drugą wersję.
 - **Sekretne:** sejf jest zaszyfrowany, więc zmieniony w obu miejscach łączy się dopiero po wpisaniu PIN-u. Po schowaniu jawnego wpisu zostaje znacznik z samym id (pole `ukryte`), żeby drugie urządzenie nie przywróciło jawnej wersji. Jeśli w tym samym czasie ktoś zmienił ten wpis na drugim urządzeniu, aplikacja pyta, czy pokazać zmianę w osobnym wpisie.
-- **Tylko na swoim urządzeniu** zostają: adres i hasło (`cele:most`), niezapisany tekst dla Claude, data ostatniej kopii i poprzedni stan sprzed zastąpienia (`cele:dane:poprzednie`).
+- **Tylko na swoim urządzeniu** zostają: adres i hasło (`cele:most`), niezapisany tekst dla Claude, data ostatniej kopii, wybrany widok ściany (`cele:widok`) i poprzedni stan sprzed zastąpienia (`cele:dane:poprzednie`).
 - Strona z GitHub Pages otwarta w zwykłej przeglądarce komputera się nie synchronizuje.
 
 Zmiany scala moduł `Sync`, wklejony do `index.html` z `nawyki-most/klient/sync.js`. Kopii nie poprawia się ręcznie, wstawia ją `node klient/wstaw.mjs` w repo usługi.
 
 ## Claude
 
-Przycisk „Claude” w nagłówku zamienia podyktowany tekst na propozycje: nowe cele, naukę i zakupy oraz zmiany w obecnych. Zapisują się tylko zaznaczone, a nowe wpisy można przed zapisem poprawić. Niezapisany tekst czeka w telefonie 7 dni (`cele:szkic`), chyba że wspomina o sekretnych. Propozycje przychodzą z usługi na Macu (adres i hasło nie trafiają do kopii) albo ręcznie, przez aplikację Claude: skopiuj polecenie, wklej odpowiedź. Do Claude idzie tekst i lista niezakończonych wpisów, bez sekretnych.
+Przycisk „Claude” w nagłówku zamienia podyktowany tekst na propozycje: nowe cele, plany, naukę i zakupy oraz zmiany w obecnych. Zapisują się tylko zaznaczone, a nowe wpisy można przed zapisem poprawić. Niezapisany tekst czeka w telefonie 7 dni (`cele:szkic`), chyba że wspomina o sekretnych. Propozycje przychodzą z usługi na Macu (adres i hasło nie trafiają do kopii) albo ręcznie, przez aplikację Claude: skopiuj polecenie, wklej odpowiedź. Do Claude idzie tekst i lista niezakończonych wpisów, bez sekretnych.
 
 ## Sekretne
 
