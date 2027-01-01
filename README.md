@@ -2,6 +2,8 @@
 
 Aplikacja webowa na iPhone'a do zapisywania celów i marzeń. Cele wiszą jak chwyty na ścianie wspinaczkowej: rzeczy codzienne na dole, cele z terminem wyżej, marzenia na górze. Rzeczy codzienne odhacza się na ścianie, a cele z krokami albo kwotą mają pasek postępu. Zakładka Zakupy ma dwie listy: „Muszę kupić” i „Chciałbym kupić”. Dopisuje się na nich od razu, także wklejając kilka linii naraz.
 
+Zakładka Nauka zbiera to, czego chcesz się nauczyć, w dwóch listach: „Chcę się nauczyć” i „Kiedyś”. Wpis otwiera się stuknięciem i ma kroki, pasek postępu oraz „Po co mi to”. „Zaczynam się uczyć” przenosi go z „Kiedyś” na pierwszą listę, a „Umiem to” do Zrobionych.
+
 1. Otwórz [Cele i marzenia](https://dominikwlodarczyk2002-ship-it.github.io/cele-web/) w Safari na iPhonie.
 2. Stuknij „...” przy adresie, potem „Udostępnij”, „Pokaż więcej” i „Do ekranu głównego”.
 3. Zostaw włączone „Otwórz jako aplikację www”, stuknij „Dodaj” i uruchom Cele z ekranu głównego.
@@ -26,7 +28,7 @@ Zmiany scala moduł `Sync`, wklejony do `index.html` z `nawyki-most/klient/sync.
 
 ## Claude
 
-Przycisk „Claude” w nagłówku zamienia podyktowany tekst na propozycje: nowe cele i zakupy oraz zmiany w obecnych. Zapisują się tylko zaznaczone, a nowe wpisy można przed zapisem poprawić. Niezapisany tekst czeka w telefonie 7 dni (`cele:szkic`), chyba że wspomina o sekretnych. Propozycje przychodzą z usługi na Macu (adres i hasło nie trafiają do kopii) albo ręcznie, przez aplikację Claude: skopiuj polecenie, wklej odpowiedź. Do Claude idzie tekst i lista niezakończonych wpisów, bez sekretnych.
+Przycisk „Claude” w nagłówku zamienia podyktowany tekst na propozycje: nowe cele, naukę i zakupy oraz zmiany w obecnych. Zapisują się tylko zaznaczone, a nowe wpisy można przed zapisem poprawić. Niezapisany tekst czeka w telefonie 7 dni (`cele:szkic`), chyba że wspomina o sekretnych. Propozycje przychodzą z usługi na Macu (adres i hasło nie trafiają do kopii) albo ręcznie, przez aplikację Claude: skopiuj polecenie, wklej odpowiedź. Do Claude idzie tekst i lista niezakończonych wpisów, bez sekretnych.
 
 ## Sekretne
 
