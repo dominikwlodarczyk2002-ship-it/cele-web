@@ -6,6 +6,8 @@ Plany to rzeczy do zrobienia kiedyś, bez postępu i kroków. Wystarczy nazwa wp
 
 Zakładka Nauka zbiera to, czego chcesz się nauczyć, w dwóch listach: „Chcę się nauczyć” i „Kiedyś”. Wpis otwiera się stuknięciem i ma kroki, pasek postępu oraz „Po co mi to”. „Zaczynam się uczyć” przenosi go z „Kiedyś” na pierwszą listę, a „Umiem to” do Zrobionych.
 
+Plany, marzenia i nauka mogą mieć etykietę „Bardzo ważne”, „Ważne” albo „Może poczekać”. Ustawia się ją w środku wpisu, a stuknięta drugi raz znika. Ważniejsze wpisy są wyżej, a te bez etykiety stoją przed „Może poczekać”.
+
 1. Otwórz [Cele i marzenia](https://dominikwlodarczyk2002-ship-it.github.io/cele-web/) w Safari na iPhonie.
 2. Stuknij „...” przy adresie, potem „Udostępnij”, „Pokaż więcej” i „Do ekranu głównego”.
 3. Zostaw włączone „Otwórz jako aplikację www”, stuknij „Dodaj” i uruchom Cele z ekranu głównego.

@@ -76,23 +76,29 @@ main.up,main.one{background:radial-gradient(circle at 16px 16px,#17414f 1.7px,tr
 .sec h4{margin:0;font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--muted)}
 .sec h3{overflow-wrap:anywhere}
 
-/* Ściana: kolejność w DOM od dołu (codzienne) do góry (marzenia) */
+/* Ściana: kolejność w DOM od dołu (codzienne) do góry (marzenia), tak samo wpisy w strefach.
+   Tylko w planach i marzeniach pierwszy wpis jest na górze, bo ważniejsze mają wisieć wyżej. */
 .wall{position:relative;display:flex;flex-direction:column-reverse;flex:none;padding-block:8px 20px}
 .wall>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .one .wall{flex-direction:column;padding-block:6px 28px}
-.one .zone ul{flex-direction:column}
 .one .zone{padding-top:10px}
 .zone{position:relative;padding-top:18px}
 .zone h2{font-size:15px;font-weight:600;letter-spacing:0;color:var(--muted);display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .zone h2 span{background:var(--wall);padding-right:12px}
 .zone h2::after{content:"";flex:1;height:1px;background:var(--seam)}
 .zone ul{list-style:none;display:flex;flex-direction:column-reverse}
+.one .zone ul,.zone.plan ul,.zone.marzenie ul{flex-direction:column}
 .grip{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:none;border-radius:20px;padding:8px 0}
 .zone li:nth-child(even) .grip{flex-direction:row-reverse;text-align:right}
 .grip div{flex:0 1 auto}
 .grip strong{display:block;font:600 18px/1.2 var(--display);letter-spacing:-.015em;text-wrap:balance}
 .grip small{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--muted)}
 .grip .soon{color:#ffb3ab}
+/* Jak ważne: pigułka pod tytułem, na ścianie i w nauce */
+.rank{display:block;width:fit-content;margin-top:5px;padding:2px 9px;border:1px solid var(--c);border-radius:99px;font:600 13px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;color:var(--c)}
+.rank.bardzo{background:var(--c);color:var(--dark)}
+.rank.poczeka{border-color:var(--line);color:var(--muted)}
+.zone li:nth-child(even) .rank{margin-left:auto}
 .codzien .grip{padding-block:6px}
 .codzien .grip strong{font-size:17px}
 .marzenie .grip strong{font-size:22px}
@@ -274,7 +280,7 @@ select{appearance:none;font:600 16px Inter,system-ui,sans-serif;color:inherit;bo
 .seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font-size:14px;padding-inline:12px;background:none;border:1px solid var(--line)}
-.chips [aria-pressed=true]{background:var(--codzien);border-color:var(--codzien);color:var(--dark)}
+.chips [aria-pressed=true]{background:var(--c,var(--codzien));border-color:var(--c,var(--codzien));color:var(--dark)}
 .field{display:grid;gap:8px;font-weight:600}
 p.err{color:#ffb3ab;font-size:15px}
 
@@ -381,7 +387,7 @@ const Sync = (() => {
     // Po wpisie schowanym w sejfie zostaje znacznik {secret: true}. Cudza edycja nie może go odsłonić.
     wins: data => data?.secret === true,
     fields: {
-      kind: value('cel'), title: value(''), why: value(''), unit: value(''), secret: value(false),
+      kind: value('cel'), title: value(''), why: value(''), unit: value(''), rank: value(), secret: value(false),
       steps: list('t', {done: value(false)}), log: set(), comments: list('id', {t: value('')})
     }
   };
@@ -392,8 +398,9 @@ const Sync = (() => {
   };
   /* Kształt danych każdej aplikacji. Wyższy numer odcina starszą wersję, która zepsułaby nowe wpisy.
      Cele 2: rodzaje nauka i kiedys, które wcześniejsza wersja zamieniała na zwykły cel.
-     Cele 3: rodzaj plan i komentarze, które wcześniejsza wersja by skasowała. */
-  const versions = {nawyki: 1, cele: 3};
+     Cele 3: rodzaj plan i komentarze, które wcześniejsza wersja by skasowała.
+     Cele 4: ważność wpisu (rank), którą wcześniejsza wersja by skasowała. */
+  const versions = {nawyki: 1, cele: 4};
 
   // Powtórzony klucz (dwa takie same kroki) dostaje dopisek, żeby żaden wpis nie wypadł.
   function indexItems({key}, items) {
@@ -883,6 +890,14 @@ const Sync = (() => {
   /* Zakupy i nauka leżą w tej samej liście co cele, różnią się rodzajem */
   const shop = g => g.kind === 'musze' || g.kind === 'chce';
   const learn = g => g.kind === 'nauka' || g.kind === 'kiedys';
+  /* Jak ważne. Wpis bez etykiety stoi między „Ważne” a „Może poczekać”. Przy innych rodzajach etykieta zostaje w danych, ale się nie liczy. */
+  const RANKS = {bardzo: 'Bardzo ważne', wazne: 'Ważne', poczeka: 'Może poczekać'};
+  const ranked = g => ['plan', 'marzenie', 'nauka', 'kiedys'].includes(g.kind);
+  const rankOf = g => ranked(g) && g.rank || '';
+  const rankName = rank => rank ? RANKS[rank].toLowerCase() : 'brak';
+  const rankTag = g => rankOf(g) ? `<span class="rank ${g.rank}" style="--c:var(--${g.kind})">${RANKS[g.rank]}</span>` : '';
+  const level = g => ['bardzo', 'wazne', '', 'poczeka'].indexOf(rankOf(g)), dueKey = g => dated(g.kind) && g.due || '9';
+  const byRank = (a, b) => level(a) - level(b) || (dueKey(a) < dueKey(b) ? -1 : dueKey(a) > dueKey(b) ? 1 : 0);
   /* Zakładka, na której wpis mieszka */
   const home = g => shop(g) ? 'shop' : learn(g) ? 'learn' : 'wall';
   const mark = g => g.secret ? `<svg class="mark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" role="img" aria-label="sekretne"><path d="${I.locked}"/></svg>` : '';
@@ -903,8 +918,9 @@ const Sync = (() => {
       log: Array.isArray(g.log) ? [...new Set(g.log.filter(isDay))] : [],
       done: isDay(g.done) ? g.done : null,
       secret: g.secret === true,
-      /* Tylko gdy są, żeby wpisy bez komentarzy nie wyglądały po aktualizacji na zmienione */
-      ...(comments.length && {comments})
+      /* Tylko gdy są, żeby wpisy bez komentarzy i bez etykiety nie wyglądały po aktualizacji na zmienione */
+      ...(comments.length && {comments}),
+      ...(['bardzo', 'wazne', 'poczeka'].includes(g.rank) && {rank: g.rank})
     };
   }
 
@@ -1176,13 +1192,12 @@ const Sync = (() => {
     ['marzenie', 'Marzenia', 118, 'Dodaj coś, co na razie brzmi nierealnie.']
   ];
   const tick = g => `<button class="tick" data-tick="${esc(g.id)}" aria-pressed="${g.log.includes(today())}" aria-label="Zrobione dziś: ${esc(g.title)}">${icon(I.done, 22)}</button>`;
+  const listOf = kind => state.items.filter(g => g.kind === kind && !g.done).sort(byRank);
   function wall() {
-    const live = state.items.filter(g => !g.done);
     if (!state.items.some(g => home(g) === 'wall')) return `<div class="wall col"><section class="first"><h2>Ściana jest pusta</h2><p>Powieś pierwszy cel, powiedz Claude o wszystkich naraz albo wczytaj kopię.</p><button class="big" data-new>Dodaj pierwszy cel</button><button class="big calm" data-ask>Powiedz Claude</button><button data-tab="data">Wczytaj cele z kopii</button></section></div>`;
     return `<div class="wall col"><svg aria-hidden="true"><path fill="none" stroke="#dff1f7" stroke-opacity=".38" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 11"/></svg>${zones.filter(([kind]) => zone === 'all' || zone === kind).map(([kind, name, size, hint]) => {
-      const due = g => dated(g.kind) && g.due || '9', one = zone !== 'all';
-      const list = live.filter(g => g.kind === kind).sort((a, b) => due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0);
-      return `<section class="zone ${kind}" aria-label="${name}">${one ? '' : `<h2><span>${name}</span></h2>`}${one && kind === 'plan' ? `<form class="quick" data-quick="plan" style="--c:var(--plan)">${icon(I.add)}<input aria-label="Dopisz plan" placeholder="Co chcesz kiedyś zrobić?" maxlength="200" autocomplete="off" enterkeyhint="next"><button>Dodaj</button></form>` : ''}${list.length ? `<ul>${list.map(g => `<li><button class="grip" data-open="${esc(g.id)}">${hold(g, size)}<div><strong>${esc(g.title)}${mark(g)}</strong>${meta(g) ? `<small${g.kind === 'cel' && g.due && daysTo(g.due) <= 14 ? ' class="soon"' : ''}>${esc(meta(g))}</small>` : ''}${growth(g)}</div></button>${kind === 'codzien' ? tick(g) : ''}</li>`).join('')}</ul>` : `<p>${hint}</p>`}</section>`;
+      const one = zone !== 'all', list = listOf(kind);
+      return `<section class="zone ${kind}" aria-label="${name}">${one ? '' : `<h2><span>${name}</span></h2>`}${one && kind === 'plan' ? `<form class="quick" data-quick="plan" style="--c:var(--plan)">${icon(I.add)}<input aria-label="Dopisz plan" placeholder="Co chcesz kiedyś zrobić?" maxlength="200" autocomplete="off" enterkeyhint="next"><button>Dodaj</button></form>` : ''}${list.length ? `<ul>${list.map(g => `<li><button class="grip" data-open="${esc(g.id)}">${hold(g, size)}<div><strong>${esc(g.title)}${mark(g)}</strong>${rankTag(g)}${meta(g) ? `<small${g.kind === 'cel' && g.due && daysTo(g.due) <= 14 ? ' class="soon"' : ''}>${esc(meta(g))}</small>` : ''}${growth(g)}</div></button>${kind === 'codzien' ? tick(g) : ''}</li>`).join('')}</ul>` : `<p>${hint}</p>`}</section>`;
     }).join('')}</div>`;
   }
   function route() {
@@ -1223,10 +1238,10 @@ const Sync = (() => {
   let gotOpen = false;
   const shopRow = g => `<li><input type="checkbox" data-buy="${esc(g.id)}" aria-label="Kupione: ${esc(g.title)}"><button class="item" data-open="${esc(g.id)}"><span>${esc(g.title)}${mark(g)}</span>${icon(I.next, 18)}</button></li>`;
   /* Nauki nie odhacza się jak zakupu, więc cały wiersz otwiera wpis */
-  const learnRow = g => `<li><button class="item" data-open="${esc(g.id)}"><span>${esc(g.title)}${mark(g)}${growth(g)}</span>${icon(I.next, 18)}</button></li>`;
+  const learnRow = g => `<li><button class="item" data-open="${esc(g.id)}"><span>${esc(g.title)}${mark(g)}${rankTag(g)}${growth(g)}</span>${icon(I.next, 18)}</button></li>`;
   const listRow = g => learn(g) ? learnRow(g) : shopRow(g);
   function listPart(kind, name, hint, add) {
-    const list = state.items.filter(g => g.kind === kind && !g.done);
+    const list = listOf(kind);
     return `<section class="list" style="--c:var(--${kind})"><h3>${name}<span>${list.length || ''}</span></h3><div><ul class="steps">${list.map(listRow).join('')}</ul><p>${hint}</p>
         <form class="quick" data-quick="${kind}">${icon(I.add)}<input aria-label="Dopisz: ${name}" placeholder="${add}" maxlength="200" autocomplete="off" enterkeyhint="next"><button>Dodaj</button></form></div></section>`;
   }
@@ -1245,6 +1260,8 @@ const Sync = (() => {
       state.items.push(g); n++;
       if (g.kind === 'plan') continue;
       ul.insertAdjacentHTML('beforeend', listRow(g)); ul.lastElementChild.className = 'fresh';
+      /* Nowy wpis nie ma etykiety, więc staje przed tymi, które mogą poczekać */
+      ul.insertBefore(ul.lastElementChild, ul.children[listOf(g.kind).indexOf(g)]);
     }
     if (!n) { if (lines.some(l => l.trim())) say('To już jest na liście.'); return input.focus(); }
     input.value = '';
@@ -1323,7 +1340,7 @@ const Sync = (() => {
   }
 
   /* Dwie wersje tej samej rzeczy. Obowiązuje ta z telefonu, dopóki właściciel nie wybierze drugiej. */
-  const splits = () => sync ? sync.differences().filter(d => !d.pole.length || state.items.some(g => !g.secret && d.sciezka === `wpisy/${g.id}`)) : [];
+  const splits = () => sync ? sync.differences().filter(d => !d.pole.length || state.items.some(g => !g.secret && d.sciezka === `wpisy/${g.id}` && (d.pole[0] !== 'rank' || ranked(g)))) : [];
   let picking = false;
   function paintSync() {
     const s = status();
@@ -1336,12 +1353,12 @@ const Sync = (() => {
     if (picking || !sheet.open) return;
     if (open?.mode === 'diff') { if (list.length) redraw(sheet, diffPage()); else { sheet.close(); say('Nie ma już nic do wyboru.'); } }
   }
-  const FIELDS = {title: 'Nazwa', kind: 'Rodzaj', due: 'Termin', target: 'Liczba do osiągnięcia', unit: 'Jednostka', now: 'Ile jest dziś', why: 'Po co mi to', done: 'Zrobione'};
+  const FIELDS = {title: 'Nazwa', kind: 'Rodzaj', due: 'Termin', rank: 'Jak ważne', target: 'Liczba do osiągnięcia', unit: 'Jednostka', now: 'Ile jest dziś', why: 'Po co mi to', done: 'Zrobione'};
   const fieldName = ([name, step]) => name === 'comments' ? 'Komentarz' : name === 'steps' ? `Krok „${step.replace(/\u0001/g, '')}”` : FIELDS[name] || name;
   function fieldValue([name], v) {
     if (name === 'steps') return v ? 'zrobiony' : 'niezrobiony';
     if (v === null || v === undefined || v === '') return ['title', 'unit', 'why'].includes(name) ? 'puste' : 'brak';
-    return name === 'kind' ? KINDS[v] : name === 'due' || name === 'done' ? long(v, true) : typeof v === 'number' ? num(v) : String(v);
+    return name === 'kind' ? KINDS[v] : name === 'rank' ? RANKS[v] : name === 'due' || name === 'done' ? long(v, true) : typeof v === 'number' ? num(v) : String(v);
   }
   const lostPart = d => `<section class="sec"><h3>Wpis w sekretnych</h3><p>Na jednym urządzeniu trafił do sekretnych, a na drugim w tym czasie coś w nim zmieniono. Sekretny został bez tej zmiany.</p>
       <button type="button" class="big calm" data-apart="${d.id}">Pokaż zmianę w osobnym wpisie</button><button type="button" class="ghost" data-pick="${d.id}" data-side="telefon">Odrzuć zmianę</button></section>`;
@@ -1482,6 +1499,7 @@ const Sync = (() => {
     const t = today(), did = g.log.includes(t), month = g.log.filter(d => d.slice(0, 7) === t.slice(0, 7)).length;
     return bar(`<button data-edit>Zmień</button>`) + `<div class="body">
       <div class="hero">${hold(g, 96)}<div><h2>${esc(g.title)}${mark(g)}</h2><p>${esc(dated(g.kind) ? dueText(g) : ({codzien: 'na co dzień', marzenie: 'marzenie', nauka: 'chcę się nauczyć', kiedys: 'nauka na kiedyś'})[g.kind])}</p></div></div>
+      ${ranked(g) ? `<section class="sec"><h3>Jak ważne</h3><div class="chips" role="group" aria-label="Jak ważne" style="--c:var(--${g.kind})">${Object.entries(RANKS).map(([rank, name]) => `<button type="button" data-rank="${rank}" aria-pressed="${g.rank === rank}">${name}</button>`).join('')}</div></section>` : ''}
       ${g.kind === 'codzien' ? `<section class="sec"><button class="big calm" data-log aria-pressed="${did}">${did ? 'Zapisane na dziś, cofnij' : 'Dziś coś zrobiłem'}</button><p>${month ? `W tym miesiącu: ${month} ${month === 1 ? 'raz' : 'razy'}.` : 'W tym miesiącu jeszcze nic.'}</p></section>` : ''}
       ${g.kind === 'cel' && g.target ? `<section class="sec"><h3>Ile jest dziś</h3><div class="sum"><input id="now" inputmode="decimal" aria-label="Ile jest dziś" placeholder="wpisz" value="${g.now === null ? '' : num(g.now)}"><span>z ${num(g.target)} ${esc(g.unit)}</span></div><div class="track"><i id="fill" style="width:${Math.min(100, (g.now || 0) / g.target * 100)}%"></i></div><p class="err" id="nowErr" role="alert" hidden>Wpisz samą liczbę, na przykład 1200.</p></section>` : ''}
       ${g.kind === 'plan' && !g.steps.length ? '' : `<section class="sec"><h3>Kroki</h3>${g.steps.length ? `<ul class="steps">${g.steps.map((s, i) => `<li><label><input type="checkbox" data-step="${i}"${s.done ? ' checked' : ''}><span>${esc(s.t)}</span></label><button data-drop="${i}" aria-label="Usuń krok: ${esc(s.t)}">${icon(I.x, 18)}</button></li>`).join('')}</ul>` : `<p>${learn(g) ? 'Od czego zacząć? Wpisz pierwszy, najmniejszy krok.' : 'Jaki jest pierwszy, najmniejszy krok?'}</p>`}
@@ -1569,12 +1587,13 @@ Pola:
 - tytul: przy zakupie sama nazwa rzeczy z ważnymi cechami, bez czasownika ("Lampa na biurko"). Przy celu, codzien, planie i marzeniu zacznij od czasownika w bezokoliczniku ("Zdać egzamin z angielskiego"). Przy nauka i kiedys też bezokolicznik, ale bez "nauczyć się" ("Grać na gitarze"). Najlepiej do 60 znaków, bez wypełniaczy, z poprawioną odmianą. Popraw oczywiste przekręcenia z dyktowania. W tytule nie powtarzaj terminu ani kwoty, które są w innych polach.
 - termin: RRRR-MM-DD, "brak" usuwa termin, null znaczy bez zmian. Tylko przy cel i plan (przy plan to luźno planowana data). Licz od dzisiejszej daty i wybieraj najbliższy przyszły termin. "Do końca maja" to ostatni dzień maja, "w maju" też, "w 2027" to 31 grudnia 2027. Przy marzeniu, nauce i zakupie czas zostaw w tytule, jeśli jest ważny ("Bilety na sierpień").
 - opis: tylko przy plan. Szczegóły, które osoba podała: na czym to polega i po co jej to, zwięźle, jej słowami, bez dopowiadania. W zmien to nowa myśl do dopisania pod planem, bez powtarzania tego, co osoba mówiła wcześniej. W innych przypadkach null.
+- waznosc: bardzo ("to dla mnie bardzo ważne"), wazne ("to ważne") albo poczeka ("może poczekać"), "brak" zdejmuje etykietę, null znaczy bez zmian. Tylko przy plan, marzenie, nauka i kiedys, i tylko gdy osoba sama powiedziała, jak ważna jest ta rzecz. Nie zgaduj z tonu.
 - liczba, jednostka, jest: tylko przy cel, gdy coś się zbiera albo liczy po kawałku (pieniądze, strony, kilogramy). liczba to wartość do osiągnięcia, jest to stan na dziś, null gdy osoba go nie podała. "Mam już 1800" to jest 1800, "dołożyłem 300" to dotychczasowy stan plus 300. Liczba, która opisuje jeden wyczyn, zostaje w tytule ("Przebiec 10 km").
 - nowe_kroki: tylko kroki, które osoba podała albo o które prosi, nigdy przy plan i zakupach. zrobione_kroki: numery kroków z listy, które wykonała. Zrobiony krok nie znaczy, że cały cel jest zrobiony.
 - sekretne: true, gdy osoba prosi o ukrycie wpisu ("w sekrecie", "żeby nikt nie widział"), false, gdy prosi o odkrycie, w innych przypadkach null.
 - W zmien wypełnij tylko to, co się zmienia. Reszta to null albo pusta lista.
 - pominiete: fragmenty z treścią, których nie da się zamienić na żadną akcję, słowami osoby. Trafia tu też zakup albo sukces, którego nie ma na liście ("kupiłem parasol"). Nie wpisuj tu nastroju ani wypełniaczy.`;
-  const SHAPE = '{"propozycje":[{"akcja":"dodaj|zmien|zrobione|usun","wpis":null,"rodzaj":"cel|codzien|plan|marzenie|nauka|kiedys|musze|chce","tytul":null,"termin":null,"liczba":null,"jednostka":null,"jest":null,"opis":null,"nowe_kroki":[],"zrobione_kroki":[],"sekretne":null}],"pominiete":[]}';
+  const SHAPE = '{"propozycje":[{"akcja":"dodaj|zmien|zrobione|usun","wpis":null,"rodzaj":"cel|codzien|plan|marzenie|nauka|kiedys|musze|chce","tytul":null,"termin":null,"liczba":null,"jednostka":null,"jest":null,"opis":null,"waznosc":null,"nowe_kroki":[],"zrobione_kroki":[],"sekretne":null}],"pominiete":[]}';
   let said = '', ideas = null, call = null, asked = null;
   /* Tekst czeka 7 dni albo do zapisania propozycji. Tekst o sekretnych nie trafia do pamięci telefonu. */
   const DRAFT = 'cele:szkic';
@@ -1589,19 +1608,19 @@ Pola:
     tekst: said, dzis: today(), dzienTygodnia: new Date().toLocaleDateString('pl-PL', {weekday: 'long'}),
     /* Sekretne nie wychodzą z telefonu, nawet przy otwartej kłódce */
     wpisy: state.items.filter(g => !g.done && !g.secret).map(g => ({
-      id: g.id, rodzaj: g.kind, tytul: g.title, ...(g.due && {termin: g.due}), ...(g.target && {liczba: g.target, jednostka: g.unit, jest: g.now}),
+      id: g.id, rodzaj: g.kind, tytul: g.title, ...(g.due && {termin: g.due}), ...(rankOf(g) && {waznosc: g.rank}), ...(g.target && {liczba: g.target, jednostka: g.unit, jest: g.now}),
       ...(g.steps.length && {kroki: g.steps.map((s, i) => ({nr: i + 1, tekst: s.t, zrobiony: s.done}))})
     }))
   };
   const promptText = () => { const q = question(); return `${RULES}\n\nOdpowiedz samym JSON-em w bloku kodu, dokładnie w tym kształcie:\n${SHAPE}\n\nDziś jest ${q.dzis}, ${q.dzienTygodnia}.\n\nWpisy:\n${JSON.stringify(q.wpisy)}\n\nWypowiedź:\n${q.tekst}`; };
 
-  const describe = item => ({home: home(item), title: item.title, lines: [KINDS[item.kind], ...(item.due ? [dueText(item, true)] : []), ...(item.kind === 'plan' && item.why ? [`opis: ${item.why}`] : []), ...(item.target ? [`liczba: ${item.now ? `${num(item.now)} z ` : ''}${num(item.target)} ${item.unit}`.trim()] : []), ...(item.steps.length ? [`kroki: ${item.steps.map(s => s.t).join('; ')}`] : []), ...(item.secret ? ['sekretne'] : []), ...(state.items.some(g => !g.done && same(g, item)) ? ['masz już taki wpis'] : [])]});
+  const describe = item => ({home: home(item), title: item.title, lines: [KINDS[item.kind], ...(item.due ? [dueText(item, true)] : []), ...(rankOf(item) ? [`ważność: ${rankName(item.rank)}`] : []), ...(item.kind === 'plan' && item.why ? [`opis: ${item.why}`] : []), ...(item.target ? [`liczba: ${item.now ? `${num(item.now)} z ` : ''}${num(item.target)} ${item.unit}`.trim()] : []), ...(item.steps.length ? [`kroki: ${item.steps.map(s => s.t).join('; ')}`] : []), ...(item.secret ? ['sekretne'] : []), ...(state.items.some(g => !g.done && same(g, item)) ? ['masz już taki wpis'] : [])]});
   /* Poprawka nowego wpisu jeszcze przed zapisem */
   function fixed() {
     const i = ideas.list[ideas.fix], title = $('#fixTitle')?.value.trim(), kind = $('#fixKind')?.value;
     ideas.fix = null;
     if (!i || !title) return;
-    i.item = clean({...i.item, title, kind, ...(!dated(kind) && {due: null}), ...(kind !== 'cel' && {target: null, now: null, unit: ''}), ...(shop({kind}) && {steps: [], why: ''}), ...(kind === 'plan' && {steps: []})});
+    i.item = clean({...i.item, title, kind, ...(!dated(kind) && {due: null}), ...(!ranked({kind}) && {rank: null}), ...(kind !== 'cel' && {target: null, now: null, unit: ''}), ...(shop({kind}) && {steps: [], why: ''}), ...(kind === 'plan' && {steps: []})});
     Object.assign(i, describe(i.item), {on: true});
   }
 
@@ -1620,7 +1639,7 @@ Pola:
       if (p.akcja === 'dodaj') {
         if (!title || !kind) continue;
         const cel = kind === 'cel';
-        const item = clean({kind, title, steps: shop({kind}) || kind === 'plan' ? [] : steps.map(t => ({t})), secret: p.sekretne === true, ...(kind === 'plan' && {why: text(p.opis, 2000)}), ...(dated(kind) && {due: isDay(p.termin) ? p.termin : null}), ...(cel && {target: amount(p.liczba), unit: text(p.jednostka), now: amount(p.jest)})});
+        const item = clean({kind, title, steps: shop({kind}) || kind === 'plan' ? [] : steps.map(t => ({t})), secret: p.sekretne === true, ...(kind === 'plan' && {why: text(p.opis, 2000)}), ...(dated(kind) && {due: isDay(p.termin) ? p.termin : null}), ...(ranked({kind}) && {rank: p.waznosc}), ...(cel && {target: amount(p.liczba), unit: text(p.jednostka), now: amount(p.jest)})});
         const twin = state.items.some(g => !g.done && same(g, item));
         out.list.push({act: 'dodaj', item, on: !twin, ...describe(item)});
         continue;
@@ -1636,6 +1655,8 @@ Pola:
         if (kind && kind !== g.kind) { to.kind = kind; lines.push(`${KINDS[g.kind]} → ${KINDS[kind]}`); }
         const due = p.termin === 'brak' ? null : isDay(p.termin) ? p.termin : g.due;
         if ((cel || plan) && due !== g.due) { to.due = due; lines.push(`termin: ${g.due ? long(g.due, true) : 'brak'} → ${due ? long(due, true) : 'brak'}`); }
+        const was = g.rank || '', rank = p.waznosc === 'brak' ? '' : Object.keys(RANKS).includes(p.waznosc) ? p.waznosc : was;
+        if (ranked({kind: kind || g.kind}) && rank !== was) { to.rank = rank; lines.push(`ważność: ${rankName(was)} → ${rankName(rank)}`); }
         const target = amount(p.liczba), now = amount(p.jest), unit = text(p.jednostka) || g.unit;
         if (cel && target && (target !== g.target || unit !== g.unit)) { to.target = target; to.unit = unit; lines.push(`liczba: ${g.target ? num(g.target) : 'brak'} → ${num(target)} ${unit}`.trim()); }
         if (cel && now !== null && now !== g.now && (target || g.target)) { to.now = now; lines.push(`jest dziś: ${num(now)} ${unit}`.trim()); }
@@ -1883,10 +1904,11 @@ Pola:
     else if ('new' in d) show(null, 'form', tab === 'shop' ? 'musze' : tab === 'learn' ? 'nauka' : tab === 'wall' && zone !== 'all' ? zone : 'cel');
     else if ('close' in d) sheet.close();
     /* Formularz mógł zostać otwarty, gdy wpis zniknął na drugim urządzeniu */
-    else if (!g && ['edit', 'promote', 'begin', 'log', 'drop', 'cut', 'uncut', 'done', 'del'].some(k => k in d)) { sheet.close(); say('Tego wpisu nie ma już na liście.'); }
+    else if (!g && ['edit', 'promote', 'begin', 'rank', 'log', 'drop', 'cut', 'uncut', 'done', 'del'].some(k => k in d)) { sheet.close(); say('Tego wpisu nie ma już na liście.'); }
     else if ('edit' in d) show(open.id, 'form');
     else if ('promote' in d) show(open.id, 'form', 'cel');
     else if ('begin' in d) withUndo('Jest na liście „Chcę się nauczyć”.', () => { g.kind = 'nauka'; });
+    else if (d.rank) { if (b.ariaPressed === 'true') delete g.rank; else g.rank = d.rank; commit(); refresh(); sheet.querySelector(`[data-rank="${d.rank}"]`)?.focus({preventScroll: true}); }
     else if ('log' in d) { didToday(g, b); refresh(); }
     else if (d.drop) { const s = stepOf(g, b); g.steps = g.steps.filter(x => x !== s); commit(); refresh(); }
     else if (d.cut) { open.undo = act(() => { const left = notes(g).filter(c => c.id !== d.cut); if (left.length) g.comments = left; else delete g.comments; }); commit(); refresh(); $('[data-uncut]')?.focus({preventScroll: true}); }
